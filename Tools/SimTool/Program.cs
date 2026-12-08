@@ -35,8 +35,9 @@ static class Native
 static class Program
 {
     static bool Real;
-    const string ProcName = "Simitone.Windows";
-    const string AppDir = @"C:\Users\Zé\.t3\projects\the-sims-run\app";
+    // SIMTOOL_PROC / SIMTOOL_APP select another build (the source build is Simitone.exe in out\game)
+    static readonly string ProcName = Environment.GetEnvironmentVariable("SIMTOOL_PROC") ?? "Simitone.Windows";
+    static readonly string AppDir = Environment.GetEnvironmentVariable("SIMTOOL_APP") ?? @"C:\Users\Zé\.t3\projects\the-sims-run\app";
 
     static int Main(string[] a)
     {
