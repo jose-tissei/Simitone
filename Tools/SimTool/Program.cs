@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
@@ -104,7 +104,9 @@ static class Program
     {
         Kill();
         Thread.Sleep(1000);
-        var psi = new ProcessStartInfo(Path.Combine(AppDir, ProcName + ".exe"), string.Join(" ", args.Where(x => x == "--3d").Select(_ => "-3d")))
+        // SIMTOOL_ARGS adds game arguments (the source build needs -testhook for the pipe)
+        var gameArgs = string.Join(" ", args.Where(x => x == "--3d").Select(_ => "-3d").Append(Environment.GetEnvironmentVariable("SIMTOOL_ARGS") ?? "")).Trim();
+        var psi = new ProcessStartInfo(Path.Combine(AppDir, ProcName + ".exe"), gameArgs)
         { WorkingDirectory = AppDir, UseShellExecute = true }; // shell-execute so the game does not inherit our stdout (would hang callers that pipe us)
         Process.Start(psi);
         for (int i = 0; i < 60; i++)

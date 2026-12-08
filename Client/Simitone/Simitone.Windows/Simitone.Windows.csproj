@@ -20,6 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- test-only game control verbs for -testhook; shared with the v0.8.12 SimTestHook until that build retires -->
+    <Compile Include="..\..\..\Tools\SimTestHook\GameControl.cs" Link="TestHook\GameControl.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4" />
     <PackageReference Include="MonoGame.Framework.WindowsDX" Version="3.8.4" />
   </ItemGroup>

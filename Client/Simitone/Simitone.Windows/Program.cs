@@ -52,6 +52,7 @@ namespace Simitone.Windows
             bool ide = false;
             bool aa = false;
             bool jit = false;
+            bool testHook = false;
             #region User resolution parmeters
 
             FSOEnvironment.Args = string.Join(" ", args);
@@ -97,6 +98,9 @@ namespace Simitone.Windows
                             case "nosound":
                                 FSOEnvironment.NoSound = true;
                                 break;
+                            case "testhook":
+                                testHook = true;
+                                break;
                             case string s when s.StartsWith("path"): //The Sims path
                                 path = s.Length > 4 ? s.Substring(4).Trim('"').Replace('\\', '/') + "/" : path;
                                 break;
@@ -106,6 +110,7 @@ namespace Simitone.Windows
             }
             #endregion
             useDX = MonogameLinker.Link(useDX);
+            if (testHook) StartTestHook(); // after Link: the input types load MonoGame
 
             FSO.Files.ImageLoaderHelpers.BitmapFunction = BitmapReader;
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
@@ -144,6 +149,19 @@ namespace Simitone.Windows
                 var start = new GameStartProxy();
                 start.Start(useDX);
             }
+        }
+
+        /// <summary>
+        /// Synthetic input + game control over the "simitone-test" pipe (simtool). Only with -testhook; no pipe otherwise.
+        /// Separate method so Main's JIT does not resolve MonoGame before MonogameLinker has set up where it loads from.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void StartTestHook()
+        {
+            var testInput = new FSO.Common.Input.PipeInputSource();
+            testInput.AddCommands(GameControl.Verbs, GameControl.Run, GameControl.Drain);
+            FSO.Common.Input.InputSource.Current = testInput;
+            testInput.Start();
         }
 
         private static System.Reflection.Assembly OnAssemblyResolve(object sender, ResolveEventArgs args)
