@@ -30,9 +30,10 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 
 ## Open
 
-- **B1 (known gap):** headless, the Newbies become visitors (`PersonType` 1) at tick ~117 and leave via `process visitors > visitor leave`.
-  `SetPersonData` is never called for `PersonType`, so the value changes by another route (whole-array replace or aliasing); not found yet.
-  Test `FamilyStaysHomeForAnHour` is skipped with this reason. Must be fixed before T27/T36–T38 vm tests rely on Sims staying home;
-  The windowed source build does NOT have it (T5 run: Bob and Betty still home and active at 21:55, hours after entering), so it is a
-  difference in the headless setup, not the engine. Next: diff what `TS1GameScreen` does on lot entry against `VmFixture.LoadHouse`.
+- **B1 (known gap):** with the install's pristine `House07.iff` the Newbies become visitors (`PersonType` 1) at tick ~117 and leave via
+  `process visitors > visitor leave`. **Data-dependent, not headless:** seeded with the player's own UserData
+  (`SIMITONE_VM_USERDATA`, copied to the temp dir) they stay home headless too, and the windowed T5 run (player's save) kept them home.
+  Neighbourhood person data for both Sims is identical in the two saves (only the family budget differs), so the trigger is in the lot file.
+  Open question: does a fresh install hit this in the real game (a real bug for new players)? Needs the windowed build on pristine data,
+  i.e. a user-folder override, which T6's save round-trip needs anyway. `FamilyStaysHomeForAnHour` runs only when seeded.
 - `Content/3D/TEX_1.png` and Thai DX font: checked in T6.

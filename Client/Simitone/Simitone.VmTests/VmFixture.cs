@@ -48,6 +48,10 @@ namespace Simitone.VmTests
             UserDir = Path.Combine(Path.GetTempPath(), "simitone-vmtests-" + Guid.NewGuid().ToString("N")) + "/";
             Directory.CreateDirectory(UserDir);
 
+            // SIMITONE_VM_USERDATA: start from this UserData folder (e.g. a played save) instead of the install's pristine one
+            var seed = Environment.GetEnvironmentVariable("SIMITONE_VM_USERDATA");
+            if (!string.IsNullOrEmpty(seed)) CopyDir(seed, Path.Combine(UserDir, "UserData"));
+
             FSOEnvironment.ContentDir = "Content/";
             FSOEnvironment.UserDir = UserDir.Replace(Path.DirectorySeparatorChar, '/');
             FSOEnvironment.Enable3D = false;
@@ -102,6 +106,15 @@ namespace Simitone.VmTests
             });
             vm.Tick();
             return vm;
+        }
+
+        static void CopyDir(string from, string to)
+        {
+            foreach (var d in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, d)));
+            Directory.CreateDirectory(to);
+            foreach (var f in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+                File.Copy(f, Path.Combine(to, Path.GetRelativePath(from, f)));
         }
 
         public void Dispose()

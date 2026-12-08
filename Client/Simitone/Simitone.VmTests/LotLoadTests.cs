@@ -52,12 +52,16 @@ namespace Simitone.VmTests
             Assert.All(vm.Context.ObjectQueries.Avatars, a => Assert.Equal(3, a.Contained.Length));
         }
 
-        // KNOWN GAP (T4 spike, see .specs/features/source-build-migration/STATE.md): headless, both Newbies get
-        // PersonType=1 (visitor) at tick ~117 without SetPersonData being called, then "visitor leave" removes them.
-        // Un-skip when fixed; the game itself keeps them home.
-        [Fact(Skip = "known gap: headless family turns into visitors at tick ~117 (STATE.md, T4)"), Trait("Req", "TEST-02")]
+        // KNOWN GAP B1 (.specs/features/source-build-migration/STATE.md): with the install's pristine House07 both Newbies get
+        // PersonType=1 (visitor) at tick ~117 and "visitor leave" removes them. With a played save they stay, headless too,
+        // so it depends on the lot data, not on running headless. Runs only with SIMITONE_VM_USERDATA (a played UserData,
+        // copied to the temp folder) until B1 is understood.
+        [SkippableFact, Trait("Req", "TEST-02")]
         public void FamilyStaysHomeForAnHour()
         {
+            Skip.If(F.SkipReason != null, F.SkipReason);
+            Skip.If(string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SIMITONE_VM_USERDATA")),
+                "known gap B1: pristine House07 family turns into visitors; set SIMITONE_VM_USERDATA to a played UserData");
             var vm = F.LoadHouse(Newbie);
             for (int i = 0; i < 30 * 60; i++) vm.Tick();
             Assert.Equal(2, vm.Context.ObjectQueries.Avatars.Count);
