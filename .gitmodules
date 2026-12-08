@@ -1,3 +1,4 @@
 [submodule "FreeSO"]
 	path = FreeSO
-	url = https://github.com/riperiperi/FreeSO
+	url = https://github.com/jose-tissei/FreeSO
+	branch = simitone-hooks
