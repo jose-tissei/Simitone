@@ -10,8 +10,8 @@ Regenerate the file list with `pwsh Tools/build.ps1 -Reference <release>` → `o
 | Runtime | .NET Framework exe `Simitone.Windows.exe` | self-contained .NET 9 `Simitone.exe` | Accept (by design) |
 | MonoGame | 3.8.0 era, SharpDX DLLs under `Monogame/Windows` | 3.8.4 in `Monogame/Windows` + `WindowsGL`, SharpDX in root | Accept; `PublishMonoGameDLLs` target added, `OutputTests` guard it |
 | Compiled shaders/fonts (`Content/DX/Effects/*.xnb`, `Content/*/Fonts/*.xnb`, `Content/iOS/*`) | built for old MonoGame | rebuilt for 3.8.4 | Accept; T6 screenshot tour checks rendering |
-| `Content/3D/TEX_1.png` | FreeSO's copy | Simitone's copy (publish order differs from build) | Open → T6 compares visually |
-| `Content/DX/Fonts/Fallbacks/thai.xnb` | present | only `Content/Fonts/Fallbacks/thai.xnb` | Open → only matters for Thai text; check in T6 |
+| `Content/3D/TEX_1.png` | FreeSO's copy | Simitone's copy (publish order differs from build) | Accept (T6): used by the city-map cactus (`CityFoliage`), never drawn in TS1 |
+| `Content/DX/Fonts/Fallbacks/thai.xnb` | present | only `Content/Fonts/Fallbacks/thai.xnb` | Accept (T6): `MSDFFont.AddFallback` has no caller, so the current code never loads it |
 | `Content/UI/hints/images/hint_city/help/moneytrio.png` | present | missing | Accept: The Sims Online hints, not used in TS1 |
 | ~111 text content files | CRLF | LF/CRLF from git checkout | Accept (line endings only) |
 | FreeSO online/archive content (`ArchiveCities`, `uigraphics/archive`, …) | absent | present | Accept (unused in TS1 mode) |
@@ -41,4 +41,14 @@ Old e2e suite (`Run-E2E.ps1`) on the reference copy, same day: **not a usable ba
 
 ## Behaviour (T6)
 
-_Filled by the T6 parity run._
+Run 2026-12-09: `Tools/e2e/Tour.ps1` 10/10 on the reference copy and 10/10 on the source build
+(`reference/reference.json`, `source/source.json`; screenshots stay local). `Tools/e2e/RoundTrip.ps1` 9/9: each build loads
+the other's save, with a Sim value and a relationship value intact.
+
+| Difference | Reference (played build) | Source build | Decision |
+|---|---|---|---|
+| Lot start with a played save | camera on the selected Sim | camera at the map corner, no active Sim | **Worse → fixed** (FreeSO `94a30561`, test `LocalPlayerControlsAFamilySim`) |
+| View on entering a lot | 3D with 2D list, one zoom step out | upstream view, closest zoom | Expected: display modes are a module (P2); re-check zoom when it is ported |
+| Options | one Options window (mods) | upstream bottom bar: Save, Neighborhood, Quit | Expected until the Options module |
+| Pie menu | pie mod style, grouped (Romance ›) | upstream pie, same actions (Kiss…) | Expected until the Pie module |
+| AI conversations, anti-aliasing, lighting, careers | present | absent | Expected until their modules |

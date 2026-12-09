@@ -11,6 +11,7 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 | T4 | Headless VM works (see decision below). `Simitone.VmTests`: 3 pass, 1 known-gap skip |
 | T5 | `-testhook` → `PipeInputSource`; `Simitone.Tests` 16 unit tests; `Tools/e2e/TestHook.ps1` 10/10 (no pipe without flag; ping, clicks into the lot, keys 3/P) |
 | T3 | `Tools/e2e/Tour.ps1` → `reference/reference.json` (10 steps; 3 of 4 runs 10/10, 1 old-build OutOfMemory crash). Old `Run-E2E.ps1` is stale, see parity.md |
+| T6 | Tour 10/10 on both builds, `RoundTrip.ps1` 9/9 both save directions; parity.md filled. Found and fixed: source build had no active Sim with a played save |
 
 ## Decisions
 
@@ -32,6 +33,9 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 - **D4 (T3): reference = tour on a hooked copy** of the played build (`the-sims-ref`), driven by keys F1–F4 and the `locate` verb
   (screen point of a Sim/object via the game's own picking), so the same script runs on the source build for T6.
   The PC is short on commit memory (the user's `laya.serve` holds ~8.5 GB): check it before long game runs, never stop their process.
+
+- **D5 (T6): TS1 local player persist ID is `VMTS1ActivatorNew.LocalPlayerPersistID` (65537)** everywhere. The loader gives the saved
+  selected Sim that ID; joining as ID 1 overwrote it. Join now keeps the selected Sim, else the first family member.
 
 ## Open
 
