@@ -90,16 +90,16 @@ namespace Simitone.VmTests
 
             // the local player joins, as in TS1GameScreen.InitializeLot: makes a family Sim the controlled one.
             // Without it every Sim is a Visitor and walks off the lot within ~1000 ticks.
-            vm.MyUID = 65537;
+            vm.MyUID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID;
             driver.ConnectClient(new VMNetClient
             {
-                PersistID = 1,
+                PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                 RemoteIP = "local",
                 AvatarState = new VMNetAvatarPersistState
                 {
                     Name = "test",
                     DefaultSuits = new VMAvatarDefaultSuits(false),
-                    PersistID = 1,
+                    PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                     Permissions = FSO.SimAntics.Model.TSOPlatform.VMTSOAvatarPermissions.Admin,
                     Budget = 1000000,
                 },

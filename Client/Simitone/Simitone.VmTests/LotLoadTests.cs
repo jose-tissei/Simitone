@@ -52,6 +52,18 @@ namespace Simitone.VmTests
             Assert.All(vm.Context.ObjectQueries.Avatars, a => Assert.Equal(3, a.Contained.Length));
         }
 
+        // the lot screen finds the Sim the player controls by vm.MyUID: camera, interaction queue and pie menus depend on it
+        [SkippableFact, Trait("Req", "BLD-02")]
+        public void LocalPlayerControlsAFamilySim()
+        {
+            Skip.If(F.SkipReason != null, F.SkipReason);
+            var vm = F.LoadHouse(Newbie);
+            for (int i = 0; i < 10; i++) vm.Tick(); // the join command runs on a later tick
+            var mine = vm.GetAvatarByPersist(vm.MyUID);
+            Assert.NotNull(mine);
+            Assert.Equal(vm.GetGlobalValue(3), mine.ObjectID);
+        }
+
         // KNOWN GAP B1 (.specs/features/source-build-migration/STATE.md): with the install's pristine House07 both Newbies get
         // PersonType=1 (visitor) at tick ~117 and "visitor leave" removes them. With a played save they stay, headless too,
         // so it depends on the lot data, not on running headless. Runs only with SIMITONE_VM_USERDATA (a played UserData,

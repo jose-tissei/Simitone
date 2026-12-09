@@ -108,9 +108,13 @@ try {
 
     Write-Host "`n== pie menus"
     $null = Sim speed 0
-    $objs = Ask objs fountain
-    if ($objs -match '(\d+):') { Pie 'pie-object' $Matches[1] } else { Check 'pie-object' $false "no fountain on the lot: $objs" }
     Pie 'pie-sim' 'Betty'
+    $objs = Ask objs fountain
+    if ($objs -match '(\d+):') {
+        # builds open at different zooms, so centre the camera on the object first
+        $id = $Matches[1]; $null = Sim camera $id; $null = Sim wait 2
+        Pie 'pie-object' $id
+    } else { Check 'pie-object' $false "no fountain on the lot: $objs" }
 
     Write-Host "`n== save"
     $houseFile = Join-Path $saveDir ('Houses\House{0:00}.iff' -f $House)

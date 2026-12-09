@@ -7,8 +7,8 @@
     "buy": true,
     "build": true,
     "options": true,
-    "pie-object": true,
     "pie-sim": true,
+    "pie-object": true,
     "save writes the house": true,
     "game still responding": true
   }

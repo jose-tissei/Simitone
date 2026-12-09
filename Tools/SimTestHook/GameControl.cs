@@ -282,6 +282,13 @@ public static class GameControl
                 // camera: where the world camera looks, whether the world is drawn, and where the controlled Sim stands
                 var w = vm.Context.World;
                 // camera <x> <y>: look at that tile (a lot with no Sim on it keeps the camera at its corner)
+                // camera <object id>: centre on that object
+                if (p.Length == 2)
+                {
+                    var o = vm.GetObjectById(short.Parse(p[1]));
+                    if (o == null) throw new Exception("no object " + p[1]);
+                    w.State.CenterTile = new Microsoft.Xna.Framework.Vector2(o.VisualPosition.X, o.VisualPosition.Y);
+                }
                 if (p.Length > 2) w.State.CenterTile = new Microsoft.Xna.Framework.Vector2(float.Parse(p[1]), float.Parse(p[2]));
                 var c = vm.GetObjectById(vm.GetGlobalValue(3));
                 var screen = FSO.Client.UI.Framework.UIScreen.Current;

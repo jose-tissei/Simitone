@@ -487,7 +487,7 @@ namespace Simitone.Client.UI.Screens
         public void InitializeLot(VMMarshal marshal)
         {
             InitializeLot();
-            vm.MyUID = 65537;
+            vm.MyUID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID;
             vm.Load(marshal);
 
             vm.TS1State.ActivateFamily(vm, ActiveFamily);
@@ -495,7 +495,7 @@ namespace Simitone.Client.UI.Screens
             var settings = GlobalSettings.Default;
             var myClient = new VMNetClient
             {
-                PersistID = 1,
+                PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                 RemoteIP = "local",
                 AvatarState = new VMNetAvatarPersistState()
                 {
@@ -503,7 +503,7 @@ namespace Simitone.Client.UI.Screens
                     DefaultSuits = new VMAvatarDefaultSuits(settings.DebugGender),
                     BodyOutfit = settings.DebugBody,
                     HeadOutfit = settings.DebugHead,
-                    PersistID = 1,
+                    PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                     SkinTone = (byte)settings.DebugSkin,
                     Gender = (short)(settings.DebugGender ? 1 : 0),
                     Permissions = FSO.SimAntics.Model.TSOPlatform.VMTSOAvatarPermissions.Admin,
@@ -576,11 +576,11 @@ namespace Simitone.Client.UI.Screens
                 
                 if (vm.LoadErrors.Count > 0) GameThread.NextUpdate((state) => ShowLoadErrors(vm.LoadErrors, true));
 
-                vm.MyUID = 65537;
+                vm.MyUID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID;
                 var settings = GlobalSettings.Default;
                 var myClient = new VMNetClient
                 {
-                    PersistID = 1,
+                    PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                     RemoteIP = "local",
                     AvatarState = new VMNetAvatarPersistState()
                     {
@@ -588,7 +588,7 @@ namespace Simitone.Client.UI.Screens
                         DefaultSuits = new VMAvatarDefaultSuits(settings.DebugGender),
                         BodyOutfit = settings.DebugBody,
                         HeadOutfit = settings.DebugHead,
-                        PersistID = 1,
+                        PersistID = FSO.SimAntics.Utils.VMTS1ActivatorNew.LocalPlayerPersistID,
                         SkinTone = (byte)settings.DebugSkin,
                         Gender = (short)(settings.DebugGender ? 1 : 0),
                         Permissions = FSO.SimAntics.Model.TSOPlatform.VMTSOAvatarPermissions.Admin,
