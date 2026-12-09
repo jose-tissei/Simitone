@@ -10,6 +10,7 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 | T2 | `Tools/build.ps1` → self-contained `out/game/Simitone.exe`; starts to the neighbourhood. `Build.Tests` 22 checks. Release differences in `parity.md` |
 | T4 | Headless VM works (see decision below). `Simitone.VmTests`: 3 pass, 1 known-gap skip |
 | T5 | `-testhook` → `PipeInputSource`; `Simitone.Tests` 16 unit tests; `Tools/e2e/TestHook.ps1` 10/10 (no pipe without flag; ping, clicks into the lot, keys 3/P) |
+| T3 | `Tools/e2e/Tour.ps1` → `reference/reference.json` (10 steps; 3 of 4 runs 10/10, 1 old-build OutOfMemory crash). Old `Run-E2E.ps1` is stale, see parity.md |
 
 ## Decisions
 
@@ -27,6 +28,10 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
   Setup lives in its own `Program.StartTestHook()`: referencing input types from `Main` made Main's JIT load MonoGame before
   `MonogameLinker` set its path, and the game crashed at start even without the flag.
   simtool: `SIMTOOL_ARGS=-testhook` adds game arguments on `launch`/`boot`. Speed 3 shows as `"speed":10` (multiplier) in `state`.
+
+- **D4 (T3): reference = tour on a hooked copy** of the played build (`the-sims-ref`), driven by keys F1–F4 and the `locate` verb
+  (screen point of a Sim/object via the game's own picking), so the same script runs on the source build for T6.
+  The PC is short on commit memory (the user's `laya.serve` holds ~8.5 GB): check it before long game runs, never stop their process.
 
 ## Open
 

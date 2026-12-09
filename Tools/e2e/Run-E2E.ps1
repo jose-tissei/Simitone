@@ -308,8 +308,9 @@ try {
     }
 }
 finally {
-    & $SimTool disable | Out-Null
-    & $SimTool kill | Out-Null
+    # simtool itself can fail to start (out of memory): that must never skip the restore below
+    try { & $SimTool disable | Out-Null; & $SimTool kill | Out-Null }
+    catch { Write-Host "simtool failed during cleanup: $($_.Exception.Message)" -ForegroundColor Red; Get-Process Simitone.Windows -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$App\*" } | Stop-Process -Force }
     if (Test-Path $saveCopy) { Start-Sleep 2; Copy-Item (Join-Path $saveCopy '*') $saveDir -Recurse -Force; Remove-Item $saveCopy -Recurse -Force; Write-Host 'saved game restored' -ForegroundColor DarkGray }
     foreach ($f in $backup.Keys) { if ($null -ne $backup[$f]) { Set-Content $f $backup[$f] -NoNewline -Encoding ascii } else { Remove-Item $f -ErrorAction SilentlyContinue } }
 }

@@ -21,6 +21,24 @@ Regenerate the file list with `pwsh Tools/build.ps1 -Reference <release>` → `o
 
 Source build launches to the neighbourhood view with the user's existing config and Sims path (screenshot checked).
 
+## Reference capture (T3, 2026-12-09)
+
+Reference build: a copy of the played build (`the-sims-play`, merged-laya-and-ui + careers) with the SimTestHook input hook,
+in `the-sims-refpp` (its bundled Laya folder renamed to `laya.off` to save memory). The player's installs are untouched.
+`Tools/e2e/Tour.ps1` → `Tools/e2e/reference/reference.json` + local screenshots: neighbourhood, lot 7 Live/Buy/Build/Options,
+pie on an object and on a Sim, save. 3 of 4 runs 10/10; 1 run crashed with `System.OutOfMemoryException` on the neighbourhood screen.
+
+| Item | Release / played build | Source build | Decision |
+|---|---|---|---|
+| Process bitness | `Requires32Bit` (2 GB address space) | 64-bit | Accept (improvement); a candidate cause of past "stops working" reports, not proven |
+
+Old e2e suite (`Run-E2E.ps1`) on the reference copy, same day: **not a usable baseline**.
+- 10/10 pass: launch, lot display, saved mode, Ctrl+click chooser.
+- 12 mode checks fail because the suite is stale: its click at (277, 970) now opens the needs panel, not the Options menu.
+- AI conversations, anti-aliasing and lighting did not run: the PC ran out of commit memory ("paging file is too small")
+  and the suite aborted. Its cleanup was skipped too (fixed); settings were restored from backup, the save was untouched.
+- So the reference for parity is the tour. Conversations and render behaviour get their baseline from the per-module e2e files.
+
 ## Behaviour (T6)
 
 _Filled by the T6 parity run._

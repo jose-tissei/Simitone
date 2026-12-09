@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -73,6 +73,20 @@ public static class GameControl
             case "rel": return Rel(Find(vm, p[1]), Find(vm, p[2]));
             case "dialog": return Dialog(vm);
             case "answer": return Answer(vm, byte.Parse(p[1]));
+            case "locate":
+            {
+                // locate <sim name | object id>: a screen point where the game's own mouse picking hits it, for clicking it in a test
+                short id; if (!short.TryParse(p[1], out id)) id = Find(vm, p[1]).ObjectID;
+                var gd = FSO.Client.GameFacade.GraphicsDevice;
+                var hits = new List<Microsoft.Xna.Framework.Point>();
+                for (int y = 20; y < gd.Viewport.Height - 180; y += 10)
+                    for (int x = 20; x < gd.Viewport.Width - 20; x += 10)
+                        if (vm.Context.World.GetObjectIDAtScreenPos(x, y, gd) == id) hits.Add(new Microsoft.Xna.Framework.Point(x, y));
+                if (hits.Count == 0) throw new Exception("object " + id + " is not visible on screen");
+                double cx = hits.Average(h => h.X), cy = hits.Average(h => h.Y);
+                var best = hits.OrderBy(h => (h.X - cx) * (h.X - cx) + (h.Y - cy) * (h.Y - cy)).First();
+                return "ok " + best.X + " " + best.Y + " hits=" + hits.Count;
+            }
             case "objs":
                 // objs [filter]: objects on the lot (not Sims) whose name contains the filter, with their first attributes
                 var flt = p.Length > 1 ? p[1] : "";

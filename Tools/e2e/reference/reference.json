@@ -1,0 +1,15 @@
+{
+  "build": "the-sims-ref/app",
+  "steps": {
+    "launch": true,
+    "neighbourhood": true,
+    "lot loads with Sims": true,
+    "buy": true,
+    "build": true,
+    "options": true,
+    "pie-object": true,
+    "pie-sim": true,
+    "save writes the house": true,
+    "game still responding": true
+  }
+}
