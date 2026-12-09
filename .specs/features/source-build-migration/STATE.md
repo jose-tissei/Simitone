@@ -12,6 +12,9 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 | T5 | `-testhook` → `PipeInputSource`; `Simitone.Tests` 16 unit tests; `Tools/e2e/TestHook.ps1` 10/10 (no pipe without flag; ping, clicks into the lot, keys 3/P) |
 | T3 | `Tools/e2e/Tour.ps1` → `reference/reference.json` (10 steps; 3 of 4 runs 10/10, 1 old-build OutOfMemory crash). Old `Run-E2E.ps1` is stale, see parity.md |
 | T6 | Tour 10/10 on both builds, `RoundTrip.ps1` 9/9 both save directions; parity.md filled. Found and fixed: source build had no active Sim with a played save |
+| T7 | `Tools/install.ps1` → `the-sims-source` + "Simitone (Source)" shortcut (old installs hash-identical); `Tools/test.ps1 -Level quick\|vm\|e2e\|soak` (exit 2 = SKIPPED). quick, vm, e2e pass; soak not yet run |
+
+Phase 0 is complete. Next: Phase 1 (T8…, test harness).
 
 ## Decisions
 
