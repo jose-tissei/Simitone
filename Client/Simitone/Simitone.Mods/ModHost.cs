@@ -8,7 +8,7 @@ namespace Simitone.Mods
     /// The one place that knows the modules. Starts them in registration order (HOST-01), leaves a disabled one
     /// completely unstarted (HOST-04) and logs the state of each.
     /// </summary>
-    public class ModHost
+    public partial class ModHost
     {
         private readonly List<IModule> _modules = new List<IModule>();
         private readonly List<IModule> _running = new List<IModule>();
@@ -50,6 +50,7 @@ namespace Simitone.Mods
                 _running.Add(module);
                 Dispatch(module, () => module.Start(new ModContext(this, module)));
             }
+            Wire();
         }
 
         /// <summary>
@@ -90,6 +91,7 @@ namespace Simitone.Mods
 
         public void Stop()
         {
+            Unwire();
             foreach (var module in _running.AsEnumerable().Reverse().ToList()) Dispatch(module, module.Stop);
             _running.Clear();
         }

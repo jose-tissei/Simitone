@@ -13,6 +13,7 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.4.13" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Simitone.Mods\Simitone.Mods.csproj" />
     <ProjectReference Include="..\..\..\FreeSO\TSOClient\tso.simantics\FSO.SimAntics.csproj" />
     <ProjectReference Include="..\..\..\FreeSO\TSOClient\tso.content\FSO.Content.csproj" />
   </ItemGroup>

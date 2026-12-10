@@ -55,8 +55,9 @@ graph TD
 | Today's patch target | New hook |
 |---|---|
 | `VM.InternalTick` → `Boot.OnTick` | `VMHooks.Tick(VM, uint)` |
-| `VMThread.ExecuteSubRoutine` → `ConvoTalkPrimitive.OnSubRoutine` | `VMHooks.SubroutineCalled(VMThread, VMRoutine, args) → bool handled` |
+| `VMThread.ExecuteSubRoutine` → `ConvoTalkPrimitive.OnSubRoutine` | `VMHooks.SubroutineCalled(VMStackFrame caller, ushort routine)`: observe only, which is all the patch did |
 | `VMEntity.GetPieMenu` return → `Boot.FilterPieMenu` | `VMHooks.PieMenuBuilt(list, target, vm, caller) → list` |
+| | Modules subscribe in `Start` through `ModContext.Hooks`; ModHost is the only subscriber of the engine events |
 | `VMContext..ctor` → `Boot.OnContextReady` | `VMHooks.ContextReady(VMContext)` |
 | `UILotControl.ShowPieMenu` (Ctrl+click) + native `new UIPieMenu` | `UIHooks.PieMenuRequested(PieRequest) → handled` |
 | `UIMainPanel.Switcher_OnCategorySelect` / ctor (Options) | `UIHooks.OptionsRequested`, `UIHooks.MainPanelCreated` |

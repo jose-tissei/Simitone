@@ -10,7 +10,10 @@ namespace Simitone.Mods
         {
             _host = host;
             _module = module;
+            Hooks = new ModHooks(host, module);
         }
+
+        public ModHooks Hooks { get; }
 
         public ModsConfig Config => _host.Config;
 

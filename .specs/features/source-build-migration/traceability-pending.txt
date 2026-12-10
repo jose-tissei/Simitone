@@ -1,5 +1,4 @@
 # Requirements without a test yet. Remove a line in the commit that adds the test.
-HOST-02  Phase 2
 PIE-01  Phase 3
 PIE-02  Phase 3
 PIE-03  Phase 3
