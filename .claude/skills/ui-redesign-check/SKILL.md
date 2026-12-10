@@ -32,7 +32,7 @@ Tools/HtmlUi.Preview/out/HtmlUi.Preview.exe Tools/HtmlUi/ui/<page>.html out-nigh
 Tools/HtmlUi.Preview/out/HtmlUi.Preview.exe Tools/HtmlUi/ui/<page>.html out-day.png   --data ... --theme day --bg ...
 ```
 
-(Build once with `dotnet build Tools/HtmlUi.Preview -c Release -o Tools/HtmlUi.Preview/out`.) Read both images. Test the long-text and many-items cases too: put long names and extra items in a copy of the sample data. For the real window, also deploy (`pwsh Tools/HtmlUi/Deploy-HtmlUi.ps1`) and take a `simtool shot` in the game: the game font is wider than the preview's.
+(Build once with `dotnet build Tools/HtmlUi.Preview -c Release -o Tools/HtmlUi.Preview/out`.) Read both images. Test the long-text and many-items cases too: put long names and extra items in a copy of the sample data. For the real window, also build (`pwsh Tools/build.ps1`) and take a `simtool shot` in the game: the game font is wider than the preview's.
 
 ## 3. Judgement checklist (the linter cannot decide these)
 
@@ -58,6 +58,6 @@ Give: linter result (counts, every ERROR/WARN with the fix), the two renders rev
 ## Notes for building pages
 
 - Template syntax (`Tools/HtmlUi/Template.cs`): `{{name}}`, `<!--#each list-->...<!--/each-->`, `<!--#if x-->...<!--#else-->...<!--/if-->`, `{{.}}` and `{{#}}` inside `each`.
-- Actions: `data-action="name"` on any element; the window maps it to behaviour (`close`, `switch`, `speaker-N`, `pick-N` in `SimMemoryMenu`).
+- Actions: `data-action="name"` on any element; the window maps it to behaviour (`close`, `switch`, `speaker-N`, `pick-N` in the `HtmlPage` classes of `Simitone.Mods/Pages`).
 - Engine limits: flex only (no grid), no shadows, transitions or animation, uniform border per box, one font (the game's), bold is not drawn. Wrapped chip rows must sit in a column parent, not in a row (Yoga mis-measures them).
 - Hot reload: with the game open, edit `Content/ui/*.html|css` in the game folder and the window redraws within half a second.

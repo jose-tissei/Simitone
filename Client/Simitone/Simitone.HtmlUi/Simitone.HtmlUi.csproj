@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The HTML page engine and the in-game painter, built from source for the source build. The files stay in Tools/ while the
-    patched build still compiles them; they move here when it retires (T40).
+    The HTML page engine and the in-game painter. The engine and the pages stay in Tools/HtmlUi, which the preview tool
+    (Tools/HtmlUi.Preview) builds as well.
   -->
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -15,8 +15,6 @@
     <Compile Include="*.cs" />
     <Compile Include="..\..\..\Tools\HtmlUi\*.cs" LinkBase="Engine" />
     <Compile Include="..\..\..\Tools\HtmlUi\Yoga\**\*.cs" Exclude="..\..\..\Tools\HtmlUi\Yoga\obj\**" LinkBase="Engine\Yoga" />
-    <Compile Include="..\..\..\Tools\Conversations\Game\HtmlSurface.cs" Link="HtmlSurface.cs" />
-    <Compile Include="..\..\..\Tools\Conversations\Game\ThemeTokens.cs" Link="ThemeTokens.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AngleSharp" Version="1.11.0" />

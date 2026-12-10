@@ -1,5 +1,5 @@
 # Assembles bank.json from the hand-written lines in bank/lines/*.txt. Nothing here calls a language model: the lines are written and edited by hand.
-#   pwsh Tools/Conversations/bank/Build-Bank.ps1
+#   pwsh Client/Simitone/Simitone.Conversations/bank/Build-Bank.ps1
 # The "subjects" list already in bank.json is kept as it is. The format of the line files is described at the top of lines/01-*.txt.
 # Tone words map to the game's numbers: gentle = 0, playful = 1, bold = 2.
 param([string]$Bank = (Join-Path $PSScriptRoot 'bank.json'))

@@ -5,13 +5,12 @@
     <LangVersion>latest</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
-  <!-- The conversation, social and pie rules: no game types. Linked from Tools/Conversations/Logic, which the patched
-       build still compiles; the files move here when it retires. Tools/Conversations.Tests runs against this library. -->
+  <!-- The conversation, social and pie rules: no game types. Tools/Conversations.Tests runs against this library. -->
   <ItemGroup>
-    <Compile Include="..\..\..\Tools\Conversations\Logic\**\*.cs" LinkBase="Logic" />
+    <Compile Include="Logic\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../../../Tools/Conversations/bank/bank.json" Link="Content/conversations/bank.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="bank/bank.json" Link="Content/conversations/bank.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

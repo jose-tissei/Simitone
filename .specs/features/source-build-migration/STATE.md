@@ -120,3 +120,10 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
   every message and resumes the game after the ones that leave it paused.
 - **T34 done.** The hover colour is in `FSO.UI/UILayer.cs` (the big button already set its own in T28); `e2e/Fault.ps1`
   checks a hovered button's text. Next is T40 (delete the patch pipeline), then T41 and T42.
+
+## T40: patch pipeline retired (2026-12-10)
+- Removed the Cecil patchers, their tests, CI job and scripts. Logic, bank and HtmlUi sources moved under `Client/Simitone`.
+- Kept on purpose: `Tools/HtmlUi` (pages and tools; the UI rules point there), `Tools/Conversations/{Game,Assets}`,
+  `Tools/SpriteCards`, `Tools/Render` (sources of the deferred features, G5).
+- For T41: `build.ps1` empties `out/game` and `install.ps1` mirrors it, so a `laya/` folder in an install would be deleted
+  by the next install unless it is excluded.

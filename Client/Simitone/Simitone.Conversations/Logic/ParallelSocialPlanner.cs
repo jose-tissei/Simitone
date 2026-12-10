@@ -72,7 +72,7 @@ namespace Simitone.Conversations
             return Math.Sqrt(dx * dx + dy * dy) <= MaxOutdoorTileDistance;
         }
 
-        // test aid (simtool convo interaction joke): make every autonomous chat use this interaction when it is possible
+        // test aid (set by tests): make every autonomous chat use this interaction when it is possible
         public static string ForcedInteraction;
 
         public static ParallelSocialPlan Plan(RawSim speaker, RawSim listener, LayaClient laya, DialogueBank bank, AiSubjectBank subjects, SocialMemory memory, Random rng, GossipBook gossip = null, int today = 0, long tick = 0)

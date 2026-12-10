@@ -19,7 +19,7 @@ using Simitone.Client.UI.Panels.LiveSubpanels;
 using Simitone.Client.UI.Screens;
 
 // Display modes for Simitone: how the world is drawn (2D sprites vs 3D meshes) and how the camera behaves.
-// Patched into the release assemblies by SpriteCardsPatch; see README.md.
+// Hook of the retired patched build, not compiled; see README.md.
 //
 // COMPATIBILITY TABLE (every mode is fully described here; nothing else is implicit)
 //

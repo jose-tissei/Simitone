@@ -22,17 +22,25 @@ On modern operating systems, The Sims has a few nagging issues that make it less
 - Custom lighting - directional lights with smooth falloffs and shadows using generated 3D meshes.
 - *Volcanic*, a program which allows you to examine, modify and create new game objects. (from FreeSO)
 
-# AI Conversations & Sim Memory Mod
+# Building
 
-This fork includes an optional **AI Conversations & Sim Memory** mod (`Tools/Conversations`) powered by a bundled local [Laya](https://github.com/laya-ai) model (runs offline on CPU, no live LLM at play time):
+```
+pwsh Tools/build.ps1                  # -> out/game/Simitone.exe (self-contained, no .NET install needed to play)
+pwsh Tools/test.ps1 -Level quick      # tests; also vm, e2e and soak with your Sims files
+pwsh Tools/install.ps1                # copies the build beside any older install
+```
+
+# AI Conversations & Sim Memory
+
+This fork includes optional **AI Conversations & Sim Memory** (`Client/Simitone/Simitone.Mods`) powered by a bundled local [Laya](https://github.com/laya-ai) model (runs offline on CPU, no live LLM at play time):
 
 - **Autonomous parallel room conversations:** awake adult Sims in the same room automatically chat with each other **without interrupting their ongoing activities** whenever their Social need drops to `<= 60%`.
 - **Laya-driven social intelligence:** chooses verbal interactions and AI talk subjects based on each Sim's knowledge of the listener, skills (Charisma, Cooking, Mechanical, Creativity, Logic, Body), moods, and past social history.
 - **Per-Sim Social Memory & floating dossier window:** every conversation records what a Sim has learned about each Sim they know — **Daily / Lifetime** relationship, familiarity %, revealed personality traits, observed temperament, career, liked/disliked interests, discovered skills, and discussed topics — accessible from the **Sim Memory** button in the selected Sim's Live-mode panel (right alongside Needs, Career, Personality, Relationships, and Inventory).
-- **Simplified manual pie menu & 100% AI Talk subjects:** clicking another adult Sim shows one **Talk** bubble and a **Romance** submenu next to the usual interactions (Options: "Pie menu: Simplified / Full"); Talk presents 3 Laya-ranked AI subjects rather than raw legacy interest labels.
-- **Easy toggle:** enable or disable the entire mod anytime via **Options -> AI conversations** (green = on).
+- **Simplified manual pie menu & 100% AI Talk subjects:** clicking another adult Sim shows one **Talk** bubble and a **Romance** submenu next to the usual interactions (switchable in Options); Talk presents 3 Laya-ranked AI subjects rather than raw legacy interest labels.
+- **Easy toggle:** each part has its own switch in the **Options** page.
 
-See [Tools/Conversations/README.md](Tools/Conversations/README.md) for architecture, Laya bundling, and installation instructions (`pwsh Tools/Install-Conversations.ps1`).
+Architecture: [docs/architecture/AI-CONTEXT.md](docs/architecture/AI-CONTEXT.md). To bundle Laya with a build: `pwsh Tools/Package-Laya.ps1 -Game <game folder>`. The screenshots show an earlier version of these windows.
 
 ## Screenshots
 
@@ -56,7 +64,10 @@ See [Tools/Conversations/README.md](Tools/Conversations/README.md) for architect
 
 # Interactive Career Mini-Games (Radio Dispatch & Virtual Pocket Lots)
 
-Built into the same `Tools/Conversations` mod, **Interactive Career Mini-Games** turn passive off-lot work hours into optional, playable mid-shift assignments that award real in-game Simoleons, Job Performance, Skill XP, and Motive boosts without interrupting multi-Sim household play.
+> **Not in the current source build.** The mini-games were part of the earlier patched build; their rules are kept and
+> tested, and porting them is deferred (see [Tools/Conversations/README.md](Tools/Conversations/README.md)).
+
+**Interactive Career Mini-Games** turn passive off-lot work hours into optional, playable mid-shift assignments that award real in-game Simoleons, Job Performance, Skill XP, and Motive boosts without interrupting multi-Sim household play.
 
 ## How Career Mini-Games Work
 
@@ -222,15 +233,6 @@ Investigate a **Manor Parlor Crime Scene** built on a live Sims 1 lot from **100
 | Dramatic Accusation Climax (`detective_point_accuse` + `culprit_caught`) | S-Rank Case Report & `Question Sim` Unlock |
 | :---: | :---: |
 | ![Detective Accusation Climax](docs/career-minigames/media/33-lvl6-detective-accuse-climax.jpg) | ![Detective S-Rank Scorecard](docs/career-minigames/media/34-lvl6-detective-scorecard.jpg) |
-
-> **Instant Dev/Test Commands (`SimTestHook` pipe):**
-> - `convo dispatch toast <SimName> [cadet|patrol|triage|sting|detective]` — trigger the mid-shift Radio Dispatch toast
-> - `convo dispatch start` — jump straight into **Lvl 1 Security Guard (CCTV Night Watch)**
-> - `convo dispatch cadet <SimName> <BodyLvl>` — jump straight into **Lvl 2 Cadet (Academy Obstacle & Drill)**
-> - `convo dispatch patrol <SimName> [lotId] [seed]` — jump straight into **Lvl 3 Patrol Officer (Real-Lot Live Beat Patrol)**
-> - `convo dispatch triage <SimName> [logicLvl] [charismaLvl] [seed]` — jump straight into **Lvl 4 Desk Sergeant (911 Dispatch Triage)**
-> - `convo dispatch sting <SimName> [charismaLvl] [logicLvl] [seed]` — jump straight into **Lvl 5 Vice Squad (Undercover Sting)**
-> - `convo dispatch detective <SimName> [logicLvl] [charismaLvl] [seed]` — jump straight into **Lvl 6 Detective (Crime Scene Deduction)**
 
 # Why is it called Simitone?
 

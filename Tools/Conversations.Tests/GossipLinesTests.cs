@@ -14,7 +14,7 @@ public class GossipLinesTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            var candidate = Path.Combine(dir.FullName, "Tools", "Conversations", "bank", "bank.json");
+            var candidate = Path.Combine(dir.FullName, "Client", "Simitone", "Simitone.Conversations", "bank", "bank.json");
             if (File.Exists(candidate)) return DialogueBank.Load(candidate).Gossip;
             dir = dir.Parent;
         }

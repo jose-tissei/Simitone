@@ -10,7 +10,7 @@
     <ProjectReference Include="../../Client/Simitone/Simitone.Conversations/Simitone.Conversations.csproj" />
     <Compile Include="..\Render\Logic\*.cs" Link="RenderLogic\%(Filename)%(Extension)" />
     <Compile Include="..\HtmlUi\Template.cs" Link="HtmlUi\Template.cs" />
-    <Compile Include="..\Conversations\Game\ThemeTokens.cs" Link="HtmlUi\ThemeTokens.cs" />
+    <Compile Include="..\..\Client\Simitone\Simitone.HtmlUi\ThemeTokens.cs" Link="HtmlUi\ThemeTokens.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

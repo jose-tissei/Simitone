@@ -5,12 +5,12 @@ A window is an `.html` template plus the shared `sims-ui.css`, drawn in the game
 | Step | Library | Notes |
 |---|---|---|
 | Fill the template with data | `Template.cs` (ours, ~140 lines) | `{{name}}`, `<!--#each list-->`, `<!--#if x--><!--#else-->`, `{{.}}`, `{{#}}` |
-| Design tokens | `Conversations/Game/ThemeTokens.cs` | `design-tokens.json` (theme night or day) becomes `var(--card)`, `var(--good-ink)`, `var(--r-card)` ... replaced in the text before parsing |
+| Design tokens | `Client/Simitone/Simitone.HtmlUi/ThemeTokens.cs` | `design-tokens.json` (theme night or day) becomes `var(--card)`, `var(--good-ink)`, `var(--r-card)` ... replaced in the text before parsing |
 | Parse HTML, cascade CSS | AngleSharp 1.11 + AngleSharp.Css 1.6 (MIT) | `:hover` is rewritten to a class we toggle |
 | Flexbox layout | Yoga.Net 3.2.3 (MIT), **vendored in `Yoga/`**, retargeted to net461 | `YogaCompat.cs` shims `HashCode`, `BitOperations`, `BitConverter` bits |
-| Paint | `IPainter` | `Conversations/Game/HtmlSurface.cs` paints with the game's `UISpriteBatch` (rounded corners, gradients, borders, icons from `icons.png`); `HtmlUi.Preview` paints with GDI+ |
+| Paint | `IPainter` | `Client/Simitone/Simitone.HtmlUi/HtmlSurface.cs` paints with the game's `UISpriteBatch` (rounded corners, gradients, borders, icons from `icons.png`); `HtmlUi.Preview` paints with GDI+ |
 
-`HtmlSurface` shows one page on a `UIElement`: it rebuilds when the data changes, re-reads the files when they change on disk (hot reload, about 0.5 s), and reports `data-action` clicks. `SimMemoryMenu` uses it with data from `SimMemoryPageData`; `HtmlPanel` shows any page full screen (`simtool convo htmlui <page.html>`).
+`HtmlSurface` shows one page on a `UIElement`: it rebuilds when the data changes, re-reads the files when they change on disk (hot reload, about 0.5 s), and reports `data-action` clicks. In the game a window is an `HtmlPage` in `Client/Simitone/Simitone.Mods/Pages`, shown by `PageHost`.
 
 ## Folders
 
@@ -20,9 +20,8 @@ A window is an `.html` template plus the shared `sims-ui.css`, drawn in the game
 ## Try it
 
 ```
-dotnet build Tools/Conversations -c Release -o Tools/Conversations/out
-pwsh Tools/HtmlUi/Deploy-HtmlUi.ps1         # DLLs + binding redirects, pages, css, tokens, icons into the game folder
-simtool convo memory-ui open                # the redesigned Sim Memory window; edit Content/ui/sim_memory.html while it is open
+pwsh Tools/build.ps1                        # the pages, css, tokens and icons are copied to out/game/Content/ui
+                                            # edit Content/ui/*.html while a window is open: it redraws
 ```
 
 Design without the game:
@@ -41,8 +40,6 @@ Check a page against the redesign rules: `node .claude/skills/ui-redesign-check/
 
 ## Notes found while building it
 
-- The game runs .NET Framework 4.6.1 with no binding redirects and ships older `System.Memory`, `Buffers`, `Unsafe`, `Numerics.Vectors`, `ValueTuple`, `Text.Encoding.CodePages`. AngleSharp needs newer ones, hence `Deploy-HtmlUi.ps1` swaps them in and adds redirects (originals are backed up).
-- Referencing `System.Memory` makes `array.Reverse()` resolve to a span method under C# 14; `Boot.cs` uses `Enumerable.Reverse`.
 - AngleSharp's `ComputeCurrentStyle` demands a render device it does not find here; `GetStyleCollection(new DefaultRenderDevice{...}).ComputeDeclarations(element)` works.
 - The game blends with premultiplied alpha: colours and the icon sheet are converted before drawing.
 - Yoga needs `flex-shrink: 0` on containers or wrapped chip rows get squeezed under their neighbours.

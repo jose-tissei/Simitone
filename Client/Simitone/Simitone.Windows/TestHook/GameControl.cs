@@ -8,15 +8,15 @@ using FSO.SimAntics.Model;
 using FSO.SimAntics.NetPlay.Model.Commands;
 using FSO.SimAntics.Primitives;
 
-// Test-only game control for the SimTestHook pipe: list Sims, list and queue interactions between two Sims,
+// Test-only game control for the -testhook pipe: list Sims, list and queue interactions between two Sims,
 // read relationship values, answer the blocking dialog and set the game speed, without any mouse clicks.
 // The pipe thread must never touch the VM, so every command is queued and executed on the game thread
-// (SimTestHook.Mouse() drains the queue once per frame) and the pipe thread waits for the result.
+// (the input hook drains the queue once per frame) and the pipe thread waits for the result.
 public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "aa", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -161,17 +161,6 @@ public static class GameControl
                 if (eo == null) throw new Exception("no object " + p[1]);
                 if (p.Length > 3) eo.SetAttribute(int.Parse(p[2]), short.Parse(p[3]));
                 return "ok attr[" + p[2] + "]=" + eo.GetAttribute(int.Parse(p[2]));
-            case "convo":
-                // convo status|on|off|force N|tone N|last|log : the AI conversations feature (Conversations.dll), by reflection so
-                // the hook works without it
-                var boot = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Simitone.Conversations.Boot", false)).FirstOrDefault(t => t != null);
-                if (boot == null) throw new Exception("Conversations.dll is not loaded");
-                return "ok " + (string)boot.GetMethod("Command").Invoke(null, new object[] { p.Skip(1).ToArray() });
-            case "render":
-                // render status | aa off|fxaa : the anti-aliasing / lighting passes (Render.dll), by reflection
-                var rt = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Simitone.Render.PostAA", false)).FirstOrDefault(t => t != null);
-                if (rt == null) throw new Exception("Render.dll is not loaded (it loads on the first drawn frame)");
-                return "ok " + (string)rt.GetMethod("Command").Invoke(null, new object[] { p.Skip(1).ToArray() });
             case "aa":
                 // aa [mode]: read or set the engine's anti-aliasing mode (0 off, 1 4x MSAA, 2 2x2 SSAA), by reflection
                 var world = vm.Context.World;
@@ -341,18 +330,11 @@ public static class GameControl
         try
         {
             CloseAlerts();
-            if (!SheetOpen()) AnswerWaiting();   // the mod's own Talk sheet is a dialog the VM waits on too: leave it to the test
+            AnswerWaiting();
             var vm = GetVM();
             if (AutoSpeed > 0 && vm.SpeedMultiplier <= 0 && vm.GlobalBlockingDialog == null) { vm.SpeedMultiplier = AutoSpeed; vm.LastSpeedMultiplier = 0; }
         }
         catch { }
-    }
-
-    static bool SheetOpen()
-    {
-        var t = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetType("Simitone.Conversations.TalkSheetMenu", false)).FirstOrDefault(x => x != null);
-        var v = t == null ? null : t.GetProperty("IsOpen")?.GetValue(null, null);
-        return v is bool && (bool)v;
     }
 
     // answers the dialog the simulation is waiting on (the first choice)
@@ -515,8 +497,6 @@ public static class GameControl
         };
         if (auto)
         {
-            var cp = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetType("Simitone.Conversations.ConvoPrimitive", false)).FirstOrDefault(x => x != null);
-            cp?.GetMethod("ClearAsked")?.Invoke(null, new object[] { actor, target });   // the menu lookup above is not a player click
             cmd.Execute(vm, actor);
             foreach (var q in actor.Thread.Queue) if (q.Callee == target) q.Priority = (short)FSO.SimAntics.Engine.VMQueuePriority.Autonomous;
             return "ok queued " + Norm(act.Name) + " as an autonomous action (" + actor.Name + " -> " + target.Name + ")";

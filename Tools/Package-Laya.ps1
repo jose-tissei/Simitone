@@ -1,5 +1,5 @@
 # Builds the Laya that ships with the game: <game>\laya\python (embeddable Python 3.11 with CPU PyTorch and Laya)
-# and <game>\laya\hf (only the English weights, 810 MB). The game then starts it by itself (Boot -> LayaHost) and needs
+# and <game>\laya\hf (only the English weights, 810 MB). The game then starts it by itself (LayaServer -> LayaHost) and needs
 # nothing installed on the PC; no GPU is needed (about 200 ms per classification on a CPU, 30 ms on a GPU).
 #
 #   pwsh Tools/Package-Laya.ps1 -Game <game folder> [-Gpu]

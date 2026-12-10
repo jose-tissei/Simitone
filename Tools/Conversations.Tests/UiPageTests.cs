@@ -234,12 +234,11 @@ namespace Conversations.Tests
             string dir = null;
             for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null && dir == null; d = d.Parent)
             {
-                var p = Path.Combine(d.FullName, "Tools", "Conversations", "Game");
+                var p = Path.Combine(d.FullName, "Client", "Simitone", "Simitone.Mods");
                 if (Directory.Exists(p)) dir = p;
             }
             Assert.NotNull(dir);
-            var allowed = new[] { "HtmlSurface.cs", "SimMemoryMenu.cs", "SimUiTheme.cs", "CadetAcademyUI.cs" };   // the painter itself, the old hand-drawn Sim Memory fallback, and legacy career mini-game overlays
-            foreach (var f in Directory.GetFiles(dir, "*.cs").Where(f => !allowed.Contains(Path.GetFileName(f))))
+            foreach (var f in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Where(f => Path.GetFileName(f) != "PieMenu.cs")) // draws the head's render target, not a shape
                 Assert.False(File.ReadAllText(f).Contains("DrawLocalTexture("), Path.GetFileName(f) + " draws textures itself: use HtmlSurface (FillRect, FillGradient, StrokeRect, DrawIcon, FillTail)");
         }
 

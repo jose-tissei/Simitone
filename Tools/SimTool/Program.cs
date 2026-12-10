@@ -36,9 +36,9 @@ static class Native
 static class Program
 {
     static bool Real;
-    // SIMTOOL_PROC / SIMTOOL_APP select another build (the source build is Simitone.exe in out\game)
-    static readonly string ProcName = Environment.GetEnvironmentVariable("SIMTOOL_PROC") ?? "Simitone.Windows";
-    static readonly string AppDir = Environment.GetEnvironmentVariable("SIMTOOL_APP") ?? @"C:\Users\Zé\.t3\projects\the-sims-run\app";
+    // the source build (out\game, found from Tools\SimTool\out); SIMTOOL_PROC / SIMTOOL_APP select another one
+    static readonly string ProcName = Environment.GetEnvironmentVariable("SIMTOOL_PROC") ?? "Simitone";
+    static readonly string AppDir = Environment.GetEnvironmentVariable("SIMTOOL_APP") ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "out", "game"));
 
     static int Main(string[] a)
     {
@@ -64,7 +64,7 @@ static class Program
                 case "disable": return HookCmds(new[] { "disable" }, false);
                 case "ping": return HookCmds(new[] { "ping" }, false);
                 // game control through the hook (no clicks): see README "Game control"
-                case "sims": case "menu": case "interact": case "rel": case "dialog": case "answer": case "speed": case "global": case "time": case "objs": case "attr": case "persona": case "setrel": case "motives": case "focus": case "convo": case "aa": case "render": case "gotolot": case "families": case "playhouse": case "lotinfo": case "alerts": case "dismiss": case "camera": case "lotname": case "state": case "autodialog": case "locate": case "uiopen": case "uiitems": case "uicall":
+                case "sims": case "menu": case "interact": case "rel": case "dialog": case "answer": case "speed": case "global": case "time": case "objs": case "attr": case "persona": case "setrel": case "motives": case "focus": case "aa": case "gotolot": case "families": case "playhouse": case "lotinfo": case "alerts": case "dismiss": case "camera": case "lotname": case "state": case "autodialog": case "locate": case "uiopen": case "uiitems": case "uicall":
                     return HookQuery(string.Join(" ", a));
                 case "key": return Real ? KeyReal(a[1], a.Length > 2 ? int.Parse(a[2]) : 80) : HookKey(a[1], a.Length > 2 ? int.Parse(a[2]) : 80);
                 case "until": return Until(a.Skip(1).ToArray());
@@ -105,8 +105,8 @@ static class Program
     {
         Kill();
         Thread.Sleep(1000);
-        // SIMTOOL_ARGS adds game arguments (the source build needs -testhook for the pipe)
-        var gameArgs = string.Join(" ", args.Where(x => x == "--3d").Select(_ => "-3d").Append(Environment.GetEnvironmentVariable("SIMTOOL_ARGS") ?? "")).Trim();
+        // the game only opens the test pipe with -testhook; SIMTOOL_ARGS replaces the arguments
+        var gameArgs = string.Join(" ", args.Where(x => x == "--3d").Select(_ => "-3d").Append(Environment.GetEnvironmentVariable("SIMTOOL_ARGS") ?? "-testhook")).Trim();
         var psi = new ProcessStartInfo(Path.Combine(AppDir, ProcName + ".exe"), gameArgs)
         { WorkingDirectory = AppDir, UseShellExecute = true }; // shell-execute so the game does not inherit our stdout (would hang callers that pipe us)
         var front = Native.GetForegroundWindow();
@@ -179,11 +179,11 @@ static class Program
     static (int, int) Pt(string[] a, int i) => (int.Parse(a[i]), int.Parse(a[i + 1]));
 
 
-    // ---- in-game hook (SimTestHook): synthetic input over a per-user named pipe, no focus needed
+    // ---- in-game hook (-testhook): synthetic input over a per-user named pipe, no focus needed
     static System.IO.Pipes.NamedPipeClientStream OpenPipe()
     {
         var c = new System.IO.Pipes.NamedPipeClientStream(".", "simitone-test", System.IO.Pipes.PipeDirection.InOut);
-        try { c.Connect(2000); } catch { throw new Exception("input hook not reachable: is Simitone running with the hook installed? (or use --real)"); }
+        try { c.Connect(2000); } catch { throw new Exception("input hook not reachable: is Simitone running with -testhook? (or use --real)"); }
         return c;
     }
 
@@ -242,7 +242,7 @@ static class Program
         if (a.Length < 1) { Console.Error.WriteLine("boot <house number> [speed 1-3]"); return 2; }
         int speed = a.Length > 1 ? int.Parse(a[1]) : 1;
         var sw = Stopwatch.StartNew();
-        if (Launch(new[] { "--3d" }) != 0) return 1;
+        if (Launch(Array.Empty<string>()) != 0) return 1;
         LogMark();
         if (Until(new[] { "120", "^[0-9 ]*$", "families" }) != 0) return 1;                      // the neighbourhood is up
         // the neighbourhood screen answers a little before it can start a lot: retry until the game accepts it
@@ -271,7 +271,7 @@ static class Program
     }
 
     // ---- the mod's log: marks, new lines, waiting for a line
-    static string LogPath => Path.Combine(AppDir, "Content", "conversations.log");
+    static string LogPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Simitone", "mods.log");
     static string MarkPath => Path.Combine(Path.GetTempPath(), "simtool.logmark");
     static string[] LogLines()
     {

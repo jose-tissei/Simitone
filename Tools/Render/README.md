@@ -1,5 +1,8 @@
 # Render upgrades (anti-aliasing, lighting): toolchain
 
+> **Deferred.** `Render.dll` and these passes are not in the source build; the sources are kept for porting. The
+> `simtool render` commands and its dev scripts belonged to the retired patched build.
+
 Plan: `.specs/features/render-upgrades/`. This folder holds what is needed to ship custom shaders into the released game.
 
 | Piece | What |

@@ -475,7 +475,7 @@ public class GossipPlannerTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            var c = Path.Combine(dir.FullName, "Tools", "Conversations", "bank", "bank.json");
+            var c = Path.Combine(dir.FullName, "Client", "Simitone", "Simitone.Conversations", "bank", "bank.json");
             if (File.Exists(c)) return DialogueBank.Load(c);
             dir = dir.Parent;
         }
