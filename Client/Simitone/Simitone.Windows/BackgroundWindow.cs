@@ -15,6 +15,15 @@ namespace Simitone.Windows
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
+
+        /// <summary>Whether the window in front is one of ours.</summary>
+        public static bool IsForeground()
+        {
+            GetWindowThreadProcessId(GetForegroundWindow(), out var process);
+            return process == Environment.ProcessId;
+        }
+
         static readonly IntPtr Bottom = new IntPtr(1);
         const uint NoSize = 0x1, NoMove = 0x2, NoActivate = 0x10;
 

@@ -144,4 +144,26 @@ namespace Simitone.Tests
             Assert.Equal(8, src.GetMouse().Y);
         }
     }
+
+    [Trait("Req", "HOOK-02")]
+    public class UnfocusedInputTests
+    {
+        [Fact]
+        public void ThePlayersClicksDoNotReachAGameWithoutTheFocus()
+        {
+            var source = new PipeInputSource();
+            source.RealMouse = () => new MouseState(40, 50, 120, ButtonState.Pressed, ButtonState.Pressed, ButtonState.Pressed,
+                ButtonState.Released, ButtonState.Released);
+
+            source.IsActive(false);
+            var away = source.GetMouse();
+            Assert.Equal((40, 50, 120), (away.X, away.Y, away.ScrollWheelValue));
+            Assert.Equal(ButtonState.Released, away.LeftButton);
+            Assert.Equal(ButtonState.Released, away.RightButton);
+            Assert.Equal(ButtonState.Released, away.MiddleButton);
+
+            source.IsActive(true);
+            Assert.Equal(ButtonState.Pressed, source.GetMouse().LeftButton);
+        }
+    }
 }

@@ -188,6 +188,7 @@ namespace Simitone.Windows
             var testInput = new FSO.Common.Input.PipeInputSource();
             testInput.AddCommands(GameControl.Verbs, GameControl.Run, GameControl.Drain);
             FSO.Common.Input.InputSource.Current = testInput;
+            testInput.HasFocus = BackgroundWindow.IsForeground;
             testInput.Start();
         }
 
