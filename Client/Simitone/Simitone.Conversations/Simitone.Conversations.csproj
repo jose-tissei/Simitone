@@ -11,6 +11,9 @@
     <Compile Include="..\..\..\Tools\Conversations\Logic\**\*.cs" LinkBase="Logic" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../../Tools/Conversations/bank/bank.json" Link="Content/conversations/bank.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 </Project>

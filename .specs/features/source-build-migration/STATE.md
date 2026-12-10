@@ -94,3 +94,15 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
 - **D14: T26-T28 before T25.** Sim Memory, the Talk sheet and the badge show what the conversation system records, so they
   would open empty without it. T26 done: `Simitone.Conversations` links `Tools/Conversations/Logic`, and
   `Tools/Conversations.Tests` runs against it.
+
+## Phase 4: conversations on the VM hooks (2026-12-10)
+
+- **T27 done.** `Simitone.Mods/Conversations`: the three-line choice (primitives 200/201), the Talk subject (202), balloons.
+  VM tests CONV-01; checked in the running game (topic question, balloons, click closes the dialog).
+- **Engine bug fixed (FreeSO `simitone-hooks`):** neighbour records and house files hold 88 or fewer person-data fields, the
+  engine reads up to 101. Reading a later one threw, the game's check trees answered "no" and options such as
+  "Talk > About Interests" were missing from the pie.
+- **Also fixed:** `UIBigButton` text turned white on the light button under the mouse (every game dialog).
+- Talk and the line choice use the engine dialog until T25. Balloons are a non-pausing page. Gossip recording moves to T29,
+  starting the Laya server to T28.
+- Testing by hand with simtool: run `autodialog off` after loading a lot, or the harness answers dialogs with the first button.

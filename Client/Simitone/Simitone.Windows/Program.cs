@@ -184,6 +184,8 @@ namespace Simitone.Windows
             if (testPage) host.Register(new Simitone.Mods.TestPageModule());
             // feature modules, in the order they run (after the test ones, which watch requests without taking them)
             var settings = new Simitone.Mods.ModSettings(FSOEnvironment.UserDir);
+            // before the pie: it notes what the player pointed at and leaves the menu to the next one
+            host.Register(new Simitone.Mods.Conversations.ConversationsModule(FSOEnvironment.UserDir));
             host.Register(new Simitone.Mods.Pie.PieModule(settings));
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings));
             host.Start();

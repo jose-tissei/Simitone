@@ -17,6 +17,8 @@ namespace Simitone.Client.UI.Controls
             CaptionStyle = CaptionStyle.Clone();
             CaptionStyle.Size = 37;
             CaptionStyle.Color = (green)?UIStyle.Current.GreenBtnTxt:UIStyle.Current.BtnTxt;
+            // unset these are white, which disappears on the light button under the mouse
+            CaptionStyle.HighlightedColor = CaptionStyle.SelectedColor = CaptionStyle.Color;
             CaptionStyle.DisabledColor = UIStyle.Current.BtnDisable;
             Texture = Content.Get().CustomUI.Get(green ? "greenbutton.png" : "button.png").Get(GameFacade.GraphicsDevice);
         }
