@@ -59,3 +59,12 @@ Phases 0 and 1 are complete apart from the first CI run. Next: Phase 2 (T12–T1
   Open question: does a fresh install hit this in the real game (a real bug for new players)? Needs the windowed build on pristine data,
   i.e. a user-folder override, which T6's save round-trip needs anyway. `FamilyStaysHomeForAnHour` runs only when seeded.
 - `Content/3D/TEX_1.png` and Thai DX font: checked in T6.
+
+## Phase 2 (2026-12-09)
+
+Done: T12 ModHost + `mods.ini`, T13 fault isolation + notice, T14 VM hooks, T15 UI hooks, T17 PageHost. T16 deferred (G5).
+quick, vm (1 data-dependent skip) and e2e pass. Not run: soak, CI. No feature module exists yet. Next: Phase 3 (T18-T22).
+
+- **D8: `SubroutineCalled` only observes** (calling frame + routine number), which is all the old patch did.
+- **D9: an unfocused test game gets no mouse buttons or keys.** MonoGame reports desktop-wide buttons and calls a window that
+  opened behind the others active, so the player's clicks opened pie menus in test runs. The host now supplies the real focus.
