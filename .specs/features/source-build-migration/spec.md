@@ -183,24 +183,55 @@ features can become ordinary, compiler-checked code in the game itself.
 
 ## Requirement Traceability
 
-| ID | Story | Phase | Status | Tests |
-|---|---|---|---|---|
-| BLD-01..05 | P1 Source build | Tasks | In Tasks | — |
-| HOST-01..05 | P1 Extension points | Tasks | In Tasks | — |
-| PIE-01..05 | P1 Pie menu | Tasks | In Tasks | — |
-| TEST-01..07 | P1 Tests | Tasks | In Tasks | — |
-| OPT-01..04 | P2 Options/HTML pages | Tasks | In Tasks | — |
-| CONV-01..04 | P2 Conversations/social | Tasks | In Tasks | — |
-| CAR-01..04 | P2 Career mini-games | Tasks | Deferred (G5) | — |
-| MODE-01..03 | P2 Display modes/render | Tasks | Deferred (G5) | — |
-| HOOK-01..02 | P2 Test hook | Tasks | In Tasks | — |
-| RET-01..02 | P3 Retire patches | Tasks | In Tasks | — |
+| ID | Story | Status | Tests (files carrying the `Req` tag) |
+|---|---|---|---|
+| BLD-01 | P1 Source build | Verified | OutputTests, build.ps1 |
+| BLD-02 | P1 Source build | Verified | LotLoadTests, e2e/Tour.ps1 |
+| BLD-03 | P1 Source build | Verified | e2e/RoundTrip.ps1 |
+| BLD-04 | P1 Source build | Verified | e2e/Tour.ps1 |
+| BLD-05 | P1 Source build | Verified | InstallTests, e2e/Install.ps1 |
+| HOST-01 | P1 Extension points | Verified | ModHostTests |
+| HOST-02 | P1 Extension points | Verified | HookDispatchTests, HookTests, e2e/Events.ps1 |
+| HOST-03 | P1 Extension points | Verified | HookDispatchTests, HookTests, ModHostTests, PageHostTests, e2e/Fault.ps1 |
+| HOST-04 | P1 Extension points | Verified | HookTests, ModHostTests |
+| HOST-05 | P1 Extension points | Verified | ModRulesTests |
+| PIE-01 | P1 Pie menu | Verified | e2e/Pie.ps1 |
+| PIE-02 | P1 Pie menu | Verified | PieLayoutTests |
+| PIE-03 | P1 Pie menu | Verified | PieTreeTests, e2e/Pie.ps1 |
+| PIE-04 | P1 Pie menu | Verified | PieFilterTests |
+| PIE-05 | P1 Pie menu | Verified | e2e/20-pie.ps1 |
+| TEST-01 | P1 Tests | Verified | test.ps1 |
+| TEST-02 | P1 Tests | Verified | LotLoadTests |
+| TEST-03 | P1 Tests | Verified | e2e/Tour.ps1 |
+| TEST-04 | P1 Tests | Verified | e2e/Soak.ps1 |
+| TEST-05 | P1 Tests | Verified | PrePushHookTests |
+| TEST-06 | P1 Tests | Verified | test.ps1 |
+| TEST-07 | P1 Tests | Verified | Check-Traceability.ps1 |
+| OPT-01 | P2 Options/HTML pages | Verified | ModSettingsTests, e2e/Options.ps1 |
+| OPT-02 | P2 Options/HTML pages | Verified | PageHostTests, e2e/Memory.ps1, e2e/Pages.ps1 |
+| OPT-03 | P2 Options/HTML pages | Verified | e2e/30-pages.ps1, e2e/Memory.ps1, e2e/Options.ps1 |
+| OPT-04 | P2 Options/HTML pages | Verified | PageHostTests, e2e/30-pages.ps1, e2e/Memory.ps1, e2e/Options.ps1, e2e/Pages.ps1 |
+| CONV-01 | P2 Conversations/social | Verified | ConversationTests |
+| CONV-02 | P2 Conversations/social | Verified | ConversationTests, LayaFallbackTests |
+| CONV-03 | P2 Conversations/social | Verified | LibraryTests |
+| CONV-04 | P2 Conversations/social | Verified | AutonomousSocialTests, e2e/40-day.ps1 |
+| CAR-01 | P2 Career mini-games | Deferred (G5) | — |
+| CAR-02 | P2 Career mini-games | Deferred (G5) | — |
+| CAR-03 | P2 Career mini-games | Deferred (G5) | — |
+| CAR-04 | P2 Career mini-games | Deferred (G5) | — |
+| MODE-01 | P2 Display modes/render | Deferred (G5) | — |
+| MODE-02 | P2 Display modes/render | Deferred (G5) | — |
+| MODE-03 | P2 Display modes/render | Deferred (G5) | — |
+| HOOK-01 | P2 Test hook | Verified | InputSourceTests, e2e/TestHook.ps1 |
+| HOOK-02 | P2 Test hook | Verified | InputSourceTests, e2e/TestHook.ps1 |
+| RET-01 | P3 Retire patches | Verified | RetiredPipelineTests |
+| RET-02 | P3 Retire patches | Verified | InstallTests, e2e/Install.ps1, install.ps1 |
 
 **Coverage:** 41 requirements, 41 mapped to tasks (T1–T42), 0 unmapped.
 
 ## Success Criteria
 
-- [ ] Zero Cecil patches, zero reflection on game types in feature code (static check enforces it).
-- [ ] Every requirement ID has at least one named automated test.
-- [ ] Soak: 3 consecutive 30-minute runs with no feature failure and no module exception.
+- [x] Zero Cecil patches, zero reflection on game types in feature code (static check enforces it).
+- [x] Every requirement ID has at least one named automated test (the deferred CAR and MODE ones aside).
+- [x] Soak: 3 consecutive 30-minute runs with no feature failure and no module exception (2026-12-10, see STATE.md).
 - [ ] The player uses the source build as their only install.

@@ -136,3 +136,11 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
 - "Old install still launches" is checked as "its files are unchanged" (`e2e/Install.ps1` and the real install);
   it was not started, so as not to write into it.
 - Real install done into `the-sims-source`; the bundled Laya started from there and stopped with the game.
+
+## T42: release gate (2026-12-10)
+- Three soaks in a row, 30 min each, build `39edffd`, house 7: all passed, 6 rounds each, no ModHost fault, 48 autonomous
+  chats in the log. Run without the Laya server (built-in rules); the bundled Laya was only checked to start and stop
+  with the installed game.
+- Traceability: 34 of 41 tested; the 7 pending are the deferred CAR-01..04 and MODE-01..03.
+- Open: the player switching to the source build as the only install (last success criterion); B1 (the pristine house 7
+  family walks off in headless runs).
