@@ -1,0 +1,19 @@
+#!/bin/sh
+# Builds the game and runs quick + vm + e2e before anything is pushed (TEST-05). A level that fails or is skipped
+# blocks the push. e2e opens the game behind your windows and takes a few minutes. To push anyway: git push --no-verify
+# PWSH overrides the shell that runs the scripts (used by the hook's own test).
+PWSH="${PWSH:-pwsh}"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+echo "pre-push: building ..."
+"$PWSH" -NoProfile -File Tools/build.ps1 || { echo "pre-push: build failed, push blocked"; exit 1; }
+for level in quick vm e2e; do
+    echo "pre-push: $level tests ..."
+    "$PWSH" -NoProfile -File Tools/test.ps1 -Level $level
+    code=$?
+    if [ $code -ne 0 ]; then
+        [ $code -eq 2 ] && why="skipped (not a pass)" || why="failed"
+        echo "pre-push: $level $why, push blocked"
+        exit 1
+    fi
+done

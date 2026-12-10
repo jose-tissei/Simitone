@@ -58,3 +58,25 @@ jobs:
           path: |
             Tools/**/TestResults/**
           if-no-files-found: ignore
+
+  # The game built from source, with the tests that need no Sims files (TEST-06): unit tests, the mod code rules and
+  # the requirement traceability check. vm and e2e need the player's Sims install and run in Tools/hooks/pre-push.
+  source:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build the game
+        shell: pwsh
+        run: ./Tools/build.ps1
+
+      - name: Quick tests
+        shell: pwsh
+        run: ./Tools/test.ps1 -Level quick
