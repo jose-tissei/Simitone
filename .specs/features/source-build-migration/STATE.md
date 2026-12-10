@@ -127,3 +127,12 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
   `Tools/SpriteCards`, `Tools/Render` (sources of the deferred features, G5).
 - For T41: `build.ps1` empties `out/game` and `install.ps1` mirrors it, so a `laya/` folder in an install would be deleted
   by the next install unless it is excluded.
+
+## T41: installer brings the setup along (2026-12-10)
+- Settings, profiles, user lists and saves are in `Documents\Simitone`, which every install reads, so nothing is
+  converted; the first install keeps a copy of those files in `backup-before-source` there for going back.
+- From the old install: `laya/` (about 1.7 GB, once) and `Content/spritecards.txt`. The mirror keeps both.
+- Not copied: the community mesh pack in the old `Content/MeshReplace` (3D, deferred).
+- "Old install still launches" is checked as "its files are unchanged" (`e2e/Install.ps1` and the real install);
+  it was not started, so as not to write into it.
+- Real install done into `the-sims-source`; the bundled Laya started from there and stopped with the game.

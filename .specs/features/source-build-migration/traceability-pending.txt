@@ -6,4 +6,3 @@ CAR-04  deferred (context.md G5)
 MODE-01  deferred (context.md G5)
 MODE-02  deferred (context.md G5)
 MODE-03  deferred (context.md G5)
-RET-02  Phase 8

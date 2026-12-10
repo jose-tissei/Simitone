@@ -27,7 +27,7 @@ On modern operating systems, The Sims has a few nagging issues that make it less
 ```
 pwsh Tools/build.ps1                  # -> out/game/Simitone.exe (self-contained, no .NET install needed to play)
 pwsh Tools/test.ps1 -Level quick      # tests; also vm, e2e and soak with your Sims files
-pwsh Tools/install.ps1                # copies the build beside any older install
+pwsh Tools/install.ps1                # installs beside any older install and brings your settings and Laya along
 ```
 
 # AI Conversations & Sim Memory
