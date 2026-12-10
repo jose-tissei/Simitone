@@ -20,6 +20,7 @@ namespace Simitone.Mods
             if (Contexts.Count > 0) VMHooks.ContextReady += OnContextReady;
             if (Subroutines.Count > 0) VMHooks.SubroutineCalled += OnSubroutine;
             if (PieMenus.Count > 0) VMHooks.PieMenuBuilt += OnPieMenu;
+            WireUI();
         }
 
         private void Unwire()
@@ -28,6 +29,7 @@ namespace Simitone.Mods
             VMHooks.ContextReady -= OnContextReady;
             VMHooks.SubroutineCalled -= OnSubroutine;
             VMHooks.PieMenuBuilt -= OnPieMenu;
+            UnwireUI();
             Ticks.Clear();
             Contexts.Clear();
             Subroutines.Clear();

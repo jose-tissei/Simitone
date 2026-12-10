@@ -53,7 +53,7 @@ namespace Simitone.Windows
             bool aa = false;
             bool jit = false;
             bool testHook = false;
-            bool testFault = false;
+            bool testFault = false, testProbe = false;
             bool foreground = false, background = false;
             #region User resolution parmeters
 
@@ -106,6 +106,9 @@ namespace Simitone.Windows
                             case "testfault": // with -testhook: add a module that fails, to check fault isolation
                                 testFault = true;
                                 break;
+                            case "testprobe": // with -testhook: add a module that logs the interface events
+                                testProbe = true;
+                                break;
                             case "background": // open behind other windows, muted (implied by -testhook)
                                 background = true;
                                 break;
@@ -136,7 +139,7 @@ namespace Simitone.Windows
                 FSOEnvironment.GFXContentDir = "Content/" + (useDX ? "DX/" : "OGL/");
                 FSOEnvironment.UserDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Simitone/").Replace('\\', '/');
                 Directory.CreateDirectory(FSOEnvironment.UserDir);
-                StartMods(testHook && testFault);
+                StartMods(testHook && testFault, testHook && testProbe);
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;
                 FSOEnvironment.GameThread = Thread.CurrentThread;
@@ -168,13 +171,14 @@ namespace Simitone.Windows
         /// Starts the feature modules. Own method for the same reason as StartTestHook: modules reference game types.
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static void StartMods(bool testFault)
+        private static void StartMods(bool testFault, bool testProbe)
         {
             var config = Simitone.Mods.ModsConfig.Load(Path.Combine(FSOEnvironment.UserDir, "mods.ini"));
             var log = new Simitone.Mods.ModLog(Path.Combine(FSOEnvironment.UserDir, "mods.log"));
             // feature modules are registered here, in the order they run
             var host = new Simitone.Mods.ModHost(config, log.Write, Simitone.Mods.FaultNotice.Show);
             if (testFault) host.Register(new Simitone.Mods.TestFaultModule());
+            if (testProbe) host.Register(new Simitone.Mods.TestProbeModule());
             host.Start();
         }
 

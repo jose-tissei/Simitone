@@ -17,6 +17,7 @@ namespace Simitone.Client
             var screen = new LoadingScreen();
             GameFacade.Screens.RemoveCurrent();
             GameFacade.Screens.AddScreen(screen);
+            Hooks.UIHooks.OnScreenChanged(screen);
         }
 
         public static void EnterGameMode(string lotName, bool external)
@@ -55,6 +56,7 @@ namespace Simitone.Client
                         screen.Add(children[i]);
                     }
                 }
+                Hooks.UIHooks.OnScreenChanged(screen);
                 screen.Initialize(lotName, external);
             });
         }
@@ -68,6 +70,7 @@ namespace Simitone.Client
                 if (last is TS1GameScreen) ((TS1GameScreen)last).CleanupLastWorld();
                 GameFacade.Screens.RemoveCurrent();
                 GameFacade.Screens.AddScreen(screen);
+                Hooks.UIHooks.OnScreenChanged(screen);
             //});
         }
     }

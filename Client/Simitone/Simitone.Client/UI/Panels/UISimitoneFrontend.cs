@@ -163,6 +163,8 @@ namespace Simitone.Client.UI.Panels
 
         private bool LiveButtonClicked(UIMainPanelMode mode)
         {
+            if (mode == UIMainPanelMode.OPTIONS && Hooks.UIHooks.OnOptionsRequested(this)) return false;
+
             var deskAuto = Game.Desktop && (mode != UIMainPanelMode.LIVE || MainPanel.Mode != UIMainPanelMode.LIVE);
             if (MainPanel.PanelActive || deskAuto)
             {

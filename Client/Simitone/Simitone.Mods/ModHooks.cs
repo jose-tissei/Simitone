@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using FSO.SimAntics;
+using FSO.Client.UI.Framework;
 using FSO.SimAntics.Engine;
+using Simitone.Client.Hooks;
+using Simitone.Client.UI.Panels;
+using Simitone.Client.UI.Screens;
 
 namespace Simitone.Mods
 {
@@ -29,5 +33,14 @@ namespace Simitone.Mods
         /// <summary>Change an interaction list: (list, target, vm, caller). Each handler sees the previous one's result.</summary>
         public void PieMenuBuilt(Func<List<VMPieMenuInteraction>, VMEntity, VM, VMEntity, List<VMPieMenuInteraction>> handler) =>
             _host.PieMenus.Add((_module, handler));
+
+        /// <summary>The player asked for a pie menu. Return true to show your own instead of the game's.</summary>
+        public void PieMenuRequested(Func<PieRequest, bool> handler) => _host.PieRequests.Add((_module, handler));
+        /// <summary>The player asked for Options. Return true to show your own instead of the game's.</summary>
+        public void OptionsRequested(Func<UISimitoneFrontend, bool> handler) => _host.OptionRequests.Add((_module, handler));
+        public void MainPanelCreated(Action<UIMainPanel> handler) => _host.MainPanels.Add((_module, handler));
+        public void ScreenChanged(Action<UIScreen> handler) => _host.Screens.Add((_module, handler));
+        public void LotEntered(Action<TS1GameScreen> handler) => _host.LotsEntered.Add((_module, handler));
+        public void LotLeft(Action<TS1GameScreen> handler) => _host.LotsLeft.Add((_module, handler));
     }
 }

@@ -491,7 +491,14 @@ namespace Simitone.Client.UI.Panels
                         else
                         {
                             var menu = obj.GetPieMenu(vm, ActiveEntity, false, true);
-                            if (menu.Count != 0)
+                            if (menu.Count != 0 && !Hooks.UIHooks.OnPieMenuRequested(new Hooks.PieRequest
+                            {
+                                Menu = menu,
+                                Target = obj,
+                                Caller = ActiveEntity,
+                                LotControl = this,
+                                ScreenPoint = new Point(state.MouseState.X, state.MouseState.Y),
+                            }))
                             {
                                 HITVM.Get().PlaySoundEvent(UISounds.PieMenuAppear);
                                 PieMenu = new UIPieMenu(menu, obj, ActiveEntity, this);

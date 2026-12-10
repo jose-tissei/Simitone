@@ -419,6 +419,7 @@ namespace Simitone.Client.UI.Screens
         public void CleanupLastWorld()
         {
             if (vm == null) return;
+            Hooks.UIHooks.OnLotLeft(this);
 
             //clear our cache too, if the setting lets us do that
             TimedReferenceController.Clear();
@@ -558,6 +559,7 @@ namespace Simitone.Client.UI.Screens
                         )
             });
             */
+            Hooks.UIHooks.OnLotEntered(this);
         }
 
         public void InitializeLot(string lotName, bool external)
@@ -625,6 +627,7 @@ namespace Simitone.Client.UI.Screens
 
             Frontend = new UISimitoneFrontend(this);
             this.Add(Frontend);
+            Hooks.UIHooks.OnLotEntered(this);
         }
 
         public void LoadSurrounding(short houseID)

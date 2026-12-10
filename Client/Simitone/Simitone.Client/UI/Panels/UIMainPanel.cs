@@ -168,6 +168,7 @@ namespace Simitone.Client.UI.Panels
             Add(Game.LotControl.PickupPanel);
 
             CurWidth = 0;
+            Hooks.UIHooks.OnMainPanelCreated(this);
         }
 
         private void Switcher_OnOpen()

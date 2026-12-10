@@ -41,6 +41,40 @@ public class HookDispatchTests
 
     [Fact]
     [Trait("Req", "HOST-03")]
+    public void ARequestFallsBackToTheGameWhenNobodyTakesIt()
+    {
+        var asked = new List<string>();
+        var host = new ModHost(new ModsConfig(), _ => { });
+        host.Register(new Module("bad", c => c.Hooks.PieMenuRequested(r => { asked.Add("bad"); throw new InvalidOperationException(); })));
+        host.Register(new Module("no", c => c.Hooks.PieMenuRequested(r => { asked.Add("no"); return false; })));
+        host.Start();
+        try
+        {
+            Assert.False(host.OnPieRequest(null));
+            Assert.Equal(new[] { "bad", "no" }, asked);
+        }
+        finally { host.Stop(); }
+    }
+
+    [Fact]
+    [Trait("Req", "HOST-02")]
+    public void TheFirstModuleThatTakesARequestWins()
+    {
+        var asked = new List<string>();
+        var host = new ModHost(new ModsConfig(), _ => { });
+        foreach (var id in new[] { "first", "second" })
+            host.Register(new Module(id, c => c.Hooks.OptionsRequested(f => { asked.Add(c.ToString()); return true; })));
+        host.Start();
+        try
+        {
+            Assert.True(host.OnOptionsRequest(null));
+            Assert.Single(asked);
+        }
+        finally { host.Stop(); }
+    }
+
+    [Fact]
+    [Trait("Req", "HOST-03")]
     public void ATickHandlerThatThrowsIsNotCalledAgain()
     {
         var calls = 0;
