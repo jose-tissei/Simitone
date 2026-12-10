@@ -3,7 +3,7 @@
 #   source build:           pwsh Tools/e2e/Tour.ps1 -App out\game -Proc Simitone -GameArgs -testhook -Out <dir>
 # Writes <Out>\<step>.jpg and <Out>\<Name>.json (the pass list). The player's UserData and settings are copied first and
 # put back at the end (the tour saves the lot). Needs a 1920x1080 window. Exit code 0 = all passed.
-# Req: BLD-02, BLD-04
+# Req: BLD-02, BLD-04, TEST-03
 param(
     [Parameter(Mandatory)][string]$App,
     [Parameter(Mandatory)][string]$Out,

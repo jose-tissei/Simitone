@@ -2,6 +2,7 @@
 #   pwsh Tools/test.ps1 -Level quick|vm|e2e|soak [-Minutes 30]
 # quick  unit tests, no Sims files            vm   headless game tests (SIMS_PATH or the default Maxis install)
 # e2e    drives out\game with simtool         soak repeats e2e for -Minutes and stops at the first failure
+# Req: TEST-01
 # Exit code: 0 passed, 1 failed, 2 SKIPPED (something needed is missing; never counted as a pass).
 param(
     [Parameter(Mandatory)][ValidateSet('quick', 'vm', 'e2e', 'soak')][string]$Level,
@@ -41,8 +42,13 @@ function E2E {
 
 switch ($Level) {
     'quick' {
-        $ok = $true
+        $ok = $true; $watch = [Diagnostics.Stopwatch]::StartNew()
         foreach ($p in 'Client/Simitone/Simitone.Tests', 'Client/Simitone/Simitone.Mods.Tests', 'Tools/Build.Tests', 'Tools/SpriteCards.Tests', 'Tools/Conversations.Tests') { if (-not (Test-Project $p)) { $ok = $false } }
+        & pwsh -NoProfile -File Tools/Check-Traceability.ps1 -SelfTest | Out-Host; if ($LASTEXITCODE -ne 0) { $ok = $false }
+        & pwsh -NoProfile -File Tools/Check-Traceability.ps1 | Out-Host; if ($LASTEXITCODE -ne 0) { $ok = $false }
+        $seconds = [int]$watch.Elapsed.TotalSeconds
+        Write-Host "quick took $seconds s"
+        if ($seconds -ge 120) { Write-Host 'quick must finish in under 2 minutes (TEST-01)' -ForegroundColor Red; $ok = $false }
     }
     'vm' { Need-Game; $ok = Test-Project 'Client/Simitone/Simitone.VmTests' }
     'e2e' { Need-Game; $ok = E2E }

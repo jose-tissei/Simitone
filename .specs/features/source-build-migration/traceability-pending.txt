@@ -1,0 +1,30 @@
+# Requirements without a test yet. Remove a line in the commit that adds the test.
+HOST-01  Phase 2
+HOST-02  Phase 2
+HOST-03  Phase 2
+HOST-04  Phase 2
+PIE-01  Phase 3
+PIE-02  Phase 3
+PIE-03  Phase 3
+PIE-04  Phase 3
+PIE-05  Phase 3
+TEST-04  T10/T11
+TEST-05  T10/T11
+TEST-06  T10/T11
+OPT-01  Phase 4
+OPT-02  Phase 4
+OPT-03  Phase 4
+OPT-04  Phase 4
+CONV-01  Phase 5
+CONV-02  Phase 5
+CONV-03  Phase 5
+CONV-04  Phase 5
+CAR-01  deferred (context.md G5)
+CAR-02  deferred (context.md G5)
+CAR-03  deferred (context.md G5)
+CAR-04  deferred (context.md G5)
+MODE-01  deferred (context.md G5)
+MODE-02  deferred (context.md G5)
+MODE-03  deferred (context.md G5)
+RET-01  Phase 8
+RET-02  Phase 8
