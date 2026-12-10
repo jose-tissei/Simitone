@@ -38,6 +38,8 @@ function E2E {
     if ($LASTEXITCODE -ne 0) { return $false }
     & pwsh -NoProfile -File Tools/e2e/Events.ps1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
+    & pwsh -NoProfile -File Tools/e2e/Pages.ps1 | Out-Host
+    if ($LASTEXITCODE -ne 0) { return $false }
     # -Command: the game argument starts with a dash, which -File would read as a parameter name
     $shots = Join-Path ([IO.Path]::GetTempPath()) 'simitone-e2e-tour'
     & pwsh -NoProfile -Command "& Tools/e2e/Tour.ps1 -App out/game -Proc Simitone -GameArgs ' -testhook' -Out '$shots' -Name source -SaveClick 524,986; exit `$LASTEXITCODE" | Out-Host

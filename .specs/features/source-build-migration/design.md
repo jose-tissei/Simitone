@@ -86,7 +86,7 @@ graph TD
 ### PageHost
 - **Purpose**: single owner of open UI (HTML pages, pie, mini-game UIs).
 - **Location**: `Simitone.Mods/PageHost.cs`.
-- **Interface**: `Open(IPage)`, `Close(IPage)`, `IsOpen(IPage)` from its own set (never `Parent`), closes all on `ScreenChanged`, restores speed/mode on close (OPT-04).
+- **Interface**: modules use `context.Pages.Open/Close/IsOpen(IPage)`; `IPage` is `PausesGame`, `Attach()`, `Detach()`. State is the host's own set (never `Parent`). Closes all on `ScreenChanged` and `LotLeft`, closes a faulted module's pages, restores speed/mode when the last pausing page closes (OPT-04).
 
 ### PieMenu module
 - **Purpose**: our pie menu as the only pie.

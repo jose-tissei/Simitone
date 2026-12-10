@@ -19,9 +19,13 @@ namespace Simitone.Mods
         public ModsConfig Config { get; }
         public IEnumerable<string> Running => _running.Select(m => m.Id);
 
+        public PageHost Pages { get; }
+
         /// <param name="notify">Shows a message to the player.</param>
-        public ModHost(ModsConfig config, Action<string> log, Action<string> notify = null)
+        /// <param name="game">What a pausing page changes; null when there is no game (tests).</param>
+        public ModHost(ModsConfig config, Action<string> log, Action<string> notify = null, IGameState game = null)
         {
+            Pages = new PageHost(this, game);
             Config = config;
             _log = log;
             _notify = notify ?? (_ => { });
@@ -72,10 +76,20 @@ namespace Simitone.Mods
             // false: it already faulted further down the same call
             if (!_running.Remove(module)) return;
             Log($"ModHost fault: module {module.Id} turned off: {error}");
+            Pages.CloseOwnedBy(module);
             var stopError = Attempt(module.Stop);
             if (stopError != null) Log($"module {module.Id} also failed to stop: {stopError}");
             var noticeError = Attempt(() => _notify($"The {module.Id} mod was turned off after an error. Details are in mods.log."));
             if (noticeError != null) Log($"could not show the notice: {noticeError}");
+        }
+
+        internal void Detach(IModule owner, IPage page)
+        {
+            var error = Attempt(page.Detach);
+            if (error == null) return;
+            Log($"module {owner.Id} failed to close a page: {error}");
+            // while the module is still running this is a fault like any other
+            Dispatch(owner, () => throw new InvalidOperationException("a page did not close", error));
         }
 
         // the one try/catch for module code; Caught keeps the exception for the caller to report

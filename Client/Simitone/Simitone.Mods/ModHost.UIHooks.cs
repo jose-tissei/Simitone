@@ -19,6 +19,9 @@ namespace Simitone.Mods
 
         private void WireUI()
         {
+            // the host's own: pages never outlive the lot or screen they were opened on
+            UIHooks.ScreenChanged += ClosePages;
+            UIHooks.LotLeft += ClosePagesWithLot;
             if (PieRequests.Count > 0) UIHooks.PieMenuRequested += OnPieRequest;
             if (OptionRequests.Count > 0) UIHooks.OptionsRequested += OnOptionsRequest;
             if (MainPanels.Count > 0) UIHooks.MainPanelCreated += OnMainPanel;
@@ -29,6 +32,8 @@ namespace Simitone.Mods
 
         private void UnwireUI()
         {
+            UIHooks.ScreenChanged -= ClosePages;
+            UIHooks.LotLeft -= ClosePagesWithLot;
             UIHooks.PieMenuRequested -= OnPieRequest;
             UIHooks.OptionsRequested -= OnOptionsRequest;
             UIHooks.MainPanelCreated -= OnMainPanel;
@@ -42,6 +47,9 @@ namespace Simitone.Mods
             LotsEntered.Clear();
             LotsLeft.Clear();
         }
+
+        private void ClosePages(UIScreen screen) => Pages.CloseAll();
+        private void ClosePagesWithLot(TS1GameScreen screen) => Pages.CloseAll();
 
         // the first module that says it took the request wins; one that throws counts as not having taken it
         private bool Ask<T>(List<(IModule Module, Func<T, bool> Handler)> handlers, T request)
