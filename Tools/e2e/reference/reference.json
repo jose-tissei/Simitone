@@ -1,5 +1,5 @@
 {
-  "build": "the-sims-ref\app",
+  "build": "the-sims-ref/app",
   "steps": {
     "launch": true,
     "neighbourhood": true,
