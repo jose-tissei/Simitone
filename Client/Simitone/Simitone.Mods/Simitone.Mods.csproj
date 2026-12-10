@@ -9,4 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Simitone.Client\Simitone.Client.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- pure pie rules, shared with the patched build until it retires -->
+    <Compile Include="..\..\..\Tools\Conversations\Logic\PieStyle.cs" Link="Pie\Shared\PieStyle.cs" />
+    <Compile Include="..\..\..\Tools\Conversations\Logic\PieMenuLogic.cs" Link="Pie\Shared\PieMenuLogic.cs" />
+  </ItemGroup>
 </Project>
