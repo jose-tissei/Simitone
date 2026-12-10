@@ -57,6 +57,9 @@ Phase 7  Careers          T12 → T35 [P];  T14, T35 → T36 → T37 → T38;  T
 Phase 8  Retire           T22, T25, T28, T29, T31, T32, T34, T39 → T40 → T41 → T42
 ```
 
+**Scope change (context.md G5):** Phase 7 and Phase 6 except T34 are deferred. T34 depends on T6 instead of T33; T40 depends on
+T22, T25, T28, T29, T34 and keeps the sources of deferred features; T42 counts CAR-* and MODE-* as deferred.
+
 Phases 4–7 are independent of each other once their dependencies are done; per G3 each module lands, passes its tests and is switched to the source build on its own.
 
 ---
@@ -185,7 +188,7 @@ Phases 4–7 are independent of each other once their dependencies are done; per
 #### T20: Pie filter on `PieMenuBuilt`
 - **What**: move `ConvoPieMenu.Filter` + `MarkAsked` + career pie entries to a `PieMenuBuilt` subscriber.
 - **Where**: `Mods/Pie/PieFilter.cs`. **Depends on**: T14. **Req**: PIE-04.
-- **Done when**: vm: adult Sim→Sim list shows Talk/Romance grouping; child/pet/self unchanged; career entries present when employed.
+- **Done when**: vm: adult Sim→Sim list shows Talk/Romance grouping; child/pet/self unchanged. (Career entries: deferred with the mini-games.)
 - **Tests**: vm. **Gate**: vm. **Commit**: `feat(pie): filter as VM hook`
 
 #### T21: `PieMenu` component replaces the native pie
@@ -240,7 +243,7 @@ Phases 4–7 are independent of each other once their dependencies are done; per
 - **Done when**: vm: 1 sim-day on the lot produces autonomous socials per planner rules; unit tests unchanged.
 - **Tests**: vm. **Gate**: vm. **Commit**: `feat(social): driver on tick hook`
 
-### Phase 6: Display modes and render (P2)
+### Phase 6: Display modes and render (P2): deferred except T34
 
 #### T30: Move `ModeLogic` + tests [P]
 - **Where**: `Mods/Modes/Logic`. **Depends on**: T12. **Req**: MODE-01. **Tests**: unit. **Gate**: quick. **Commit**: `refactor(modes): logic into Mods`
@@ -267,7 +270,7 @@ Phases 4–7 are independent of each other once their dependencies are done; per
 - **Done when**: e2e pixel check of a hovered button colour.
 - **Tests**: e2e. **Gate**: e2e. **Commit**: `feat(ui): button hover colour in source`
 
-### Phase 7: Career mini-games (P2)
+### Phase 7: Career mini-games (P2): deferred
 
 #### T35: Move career logic + tests [P]
 - **Where**: `Mods/Careers/Logic`. **Depends on**: T12. **Req**: CAR-03.

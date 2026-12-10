@@ -130,7 +130,7 @@ features can become ordinary, compiler-checked code in the game itself.
 3. WHEN existing Conversations unit tests (148+) run THEN they SHALL pass unchanged against the moved logic. (CONV-03)
 4. WHEN the autonomous social driver runs THEN it SHALL use the `VmTick` extension point and the same unit tests. (CONV-04)
 
-### P2: Career mini-games as modules
+### P2: Career mini-games as modules (DEFERRED, context.md G5)
 
 **Acceptance Criteria**:
 1. WHEN a Sim goes to work in a career with a mini-game THEN the Careers module SHALL start it through a `CareerShiftStarted` extension point. (CAR-01)
@@ -138,7 +138,7 @@ features can become ordinary, compiler-checked code in the game itself.
 3. WHEN each Law Enforcement level (1–10) runs in the headless VM with scripted input THEN it SHALL reach an end state and apply its result. (CAR-03)
 4. WHEN each mini-game UI opens in e2e THEN it SHALL show, accept input, and close. (CAR-04)
 
-### P2: Display modes and render fixes in source
+### P2: Display modes and render fixes in source (DEFERRED, context.md G5)
 
 **Acceptance Criteria**:
 1. WHEN the player switches 2D / 3D with 2D list / 3D arch + 2D objects / Full 3D THEN the mode SHALL apply through code in FSO.LotView, with `ModeLogic` unchanged and its tests passing. (MODE-01)
@@ -191,8 +191,8 @@ features can become ordinary, compiler-checked code in the game itself.
 | TEST-01..07 | P1 Tests | Tasks | In Tasks | — |
 | OPT-01..04 | P2 Options/HTML pages | Tasks | In Tasks | — |
 | CONV-01..04 | P2 Conversations/social | Tasks | In Tasks | — |
-| CAR-01..04 | P2 Career mini-games | Tasks | In Tasks | — |
-| MODE-01..03 | P2 Display modes/render | Tasks | In Tasks | — |
+| CAR-01..04 | P2 Career mini-games | Tasks | Deferred (G5) | — |
+| MODE-01..03 | P2 Display modes/render | Tasks | Deferred (G5) | — |
 | HOOK-01..02 | P2 Test hook | Tasks | In Tasks | — |
 | RET-01..02 | P3 Retire patches | Tasks | In Tasks | — |
 
