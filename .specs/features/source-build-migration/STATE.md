@@ -91,3 +91,6 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
 - **D12: the page shows only switches something listens to.** The conversation and gossip rows return with the
   conversations module (Phase 5, `hasAi`); view and graphics rows stay hidden (G5).
 - **D13: the settings keep the patched build's files** (`conversations.menu`, `conversations.theme` in the user folder).
+- **D14: T26-T28 before T25.** Sim Memory, the Talk sheet and the badge show what the conversation system records, so they
+  would open empty without it. T26 done: `Simitone.Conversations` links `Tools/Conversations/Logic`, and
+  `Tools/Conversations.Tests` runs against it.

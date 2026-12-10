@@ -9,12 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Simitone.Client\Simitone.Client.csproj" />
     <ProjectReference Include="..\Simitone.HtmlUi\Simitone.HtmlUi.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <!-- pure pie rules, shared with the patched build until it retires -->
-    <Compile Include="..\..\..\Tools\Conversations\Logic\PieStyle.cs" Link="Pie\Shared\PieStyle.cs" />
-    <Compile Include="..\..\..\Tools\Conversations\Logic\PieMenuLogic.cs" Link="Pie\Shared\PieMenuLogic.cs" />
-    <!-- what the Options page is filled with -->
-    <Compile Include="..\..\..\Tools\Conversations\Logic\AiSettingsPageData.cs" Link="Pages\Shared\AiSettingsPageData.cs" />
+    <ProjectReference Include="../Simitone.Conversations/Simitone.Conversations.csproj" />
   </ItemGroup>
 </Project>

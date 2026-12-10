@@ -6,9 +6,8 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!-- the pure logic is shared by source so the tests need no game assemblies -->
-    <Compile Include="..\Conversations\Logic\*.cs" Link="Logic\%(Filename)%(Extension)" />
-    <Compile Include="..\Conversations\Logic\Gossip\*.cs" Link="Logic\Gossip\%(Filename)%(Extension)" />
+    <!-- the logic is the library the source build ships; neither needs game assemblies -->
+    <ProjectReference Include="../../Client/Simitone/Simitone.Conversations/Simitone.Conversations.csproj" />
     <Compile Include="..\Render\Logic\*.cs" Link="RenderLogic\%(Filename)%(Extension)" />
     <Compile Include="..\HtmlUi\Template.cs" Link="HtmlUi\Template.cs" />
     <Compile Include="..\Conversations\Game\ThemeTokens.cs" Link="HtmlUi\ThemeTokens.cs" />
