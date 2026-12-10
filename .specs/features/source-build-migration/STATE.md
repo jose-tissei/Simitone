@@ -118,3 +118,5 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
   recorded and saved, and the Options page has the conversation and gossip switches back (D12 lifted). Test:
   `VmTests/AutonomousSocialTests` plays a day on house 5 (33 chats), since house 7's family walks off (B1). The test answers
   every message and resumes the game after the ones that leave it paused.
+- **T34 done.** The hover colour is in `FSO.UI/UILayer.cs` (the big button already set its own in T28); `e2e/Fault.ps1`
+  checks a hovered button's text. Next is T40 (delete the patch pipeline), then T41 and T42.

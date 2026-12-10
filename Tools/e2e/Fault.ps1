@@ -27,6 +27,16 @@ try {
     $null = Sim shot (Join-Path $Out 'notice.png')
     $new = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
     Check 'the log names the module and the error' ($new -match 'ModHost fault: module testfault' -and $new -match 'test fault') $log
+    # the text of the button under the pointer stays dark on its light face (T34)
+    $null = Sim move 960 605; $null = Sim wait 10
+    $hover = Join-Path $Out 'notice-hover.png'
+    $null = Sim shot $hover
+    Add-Type -AssemblyName System.Drawing
+    $shot = [System.Drawing.Bitmap]::new($hover)
+    $dark = 0
+    foreach ($x in 915..1005) { foreach ($y in 585..625) { if ($shot.GetPixel($x, $y).GetBrightness() -lt 0.35) { $dark++ } } }
+    $shot.Dispose()
+    Check 'the hovered button keeps readable text' ($dark -gt 200) "$dark dark pixels in the label"
     Start-Sleep 3
     $status = Ask status
     Check 'the game keeps running' ($status -match 'responding=True') $status
