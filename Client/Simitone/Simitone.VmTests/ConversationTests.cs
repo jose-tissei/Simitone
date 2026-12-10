@@ -4,6 +4,7 @@ using System.Linq;
 using FSO.SimAntics;
 using FSO.SimAntics.Model;
 using FSO.SimAntics.NetPlay.Model.Commands;
+using Simitone.Conversations;
 using Simitone.Mods;
 using Simitone.Mods.Conversations;
 using Xunit;
@@ -89,6 +90,34 @@ namespace Simitone.VmTests
             }
 
             public void Dispose() => _undo.ForEach(undo => undo());
+        }
+
+        private class DeadTransport : ILayaTransport
+        {
+            public string Post(string url, string json, string bearer, int timeoutMs) => throw new TimeoutException("nothing listens");
+        }
+
+        [SkippableFact]
+        [Trait("Req", "CONV-02")]
+        public void WithLayaDownTheSocialStillHappensAsTheGameDecidedIt()
+        {
+            Skip.IfNot(_fixture.SkipReason == null, _fixture.SkipReason);
+            var log = new List<string>();
+            var laya = new LayaClient(new DeadTransport());
+            laya.Configure("http://127.0.0.1:9", null);
+            var module = new ConversationsModule(laya: laya) { PlayerControls = (speaker, listener) => true, AutoTone = (int)Tone.Bold };
+            var host = Host(module, log);
+            try
+            {
+                var (vm, _, _) = Start("Joke", "Compliment", "Tickle", "Brag", "Tease", "Hug");
+                for (var tick = 0; tick < MaxTicks && module.LastDecision == null; tick++) vm.Tick();
+                // the request runs on a worker thread: give its failure time to be noticed
+                for (var wait = 0; wait < 100 && !log.Any(l => l.Contains("Laya")); wait++) { System.Threading.Thread.Sleep(10); vm.Tick(); }
+                Assert.True(module.LastDecision != null, "nothing was decided. Log: " + string.Join(" | ", log));
+                Assert.Equal(module.LastDecision.GameOutcome, module.LastDecision.Outcome);
+                Assert.Single(log, l => l.Contains("Laya"));
+            }
+            finally { host.Stop(); }
         }
 
         [SkippableFact]

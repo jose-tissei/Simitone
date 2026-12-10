@@ -106,3 +106,5 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
 - Talk and the line choice use the engine dialog until T25. Balloons are a non-pausing page. Gossip recording moves to T29,
   starting the Laya server to T28.
 - Testing by hand with simtool: run `autodialog off` after loading a lot, or the harness answers dialogs with the first button.
+- **T28 done.** The game starts the bundled or installed Laya server when a lot first runs (seen here: about 2.8 GB, gone when the
+  game exits). Without it one log line and the game keeps its own outcomes. e2e runs point at a dead address instead.

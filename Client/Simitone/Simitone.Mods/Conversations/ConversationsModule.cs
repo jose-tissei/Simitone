@@ -35,6 +35,9 @@ namespace Simitone.Mods.Conversations
         private readonly Dictionary<int, long> _asked = new Dictionary<int, long>();
         private Balloons _balloons;
         private bool _enabled = true;
+        private readonly ILayaServer _server;
+        private Task<string> _connecting;
+        private bool _toldAboutLaya;
 
         // UIScreen.Current throws when there is no interface at all (headless)
         private static UIScreen Screen => GameFacade.Screens?.CurrentUIScreen;
@@ -55,9 +58,11 @@ namespace Simitone.Mods.Conversations
         public string Id => "conversations";
 
         /// <param name="folder">Where the settings and what Sims remember are kept; null keeps nothing.</param>
-        public ConversationsModule(string folder = null, LayaClient laya = null)
+        /// <param name="server">Started when a lot first runs; null leaves <paramref name="laya"/> as it was given.</param>
+        public ConversationsModule(string folder = null, LayaClient laya = null, ILayaServer server = null)
         {
             _folder = folder;
+            _server = server;
             Laya = laya ?? new LayaClient(new HttpLayaTransport()) { TimeoutMs = 3000 };
             PlayerControls = AskedByPlayer;
         }
@@ -88,6 +93,7 @@ namespace Simitone.Mods.Conversations
             var talk = new TalkStep(this);
             context.Hooks.ContextReady(lot => outcome.Install(lot, talk));
             context.Hooks.SubroutineCalled(talk.OnSubroutine);
+            context.Hooks.Tick((_, _) => WatchLaya());
             context.Hooks.PieMenuRequested(request =>
             {
                 MarkAsked(request.Caller, request.Target);
@@ -95,7 +101,25 @@ namespace Simitone.Mods.Conversations
             });
         }
 
-        public void Stop() => _balloons = null;
+        public void Stop()
+        {
+            _balloons = null;
+            _server?.Dispose();
+        }
+
+        // starts the server once a lot runs, and says once when Laya cannot be used: outcomes then stay the game's own
+        private void WatchLaya()
+        {
+            if (_connecting == null && _server != null && _enabled) _connecting = Task.Run(() => _server.Connect(Laya));
+            if (_toldAboutLaya) return;
+            var why = _connecting != null && _connecting.IsCompleted
+                ? _connecting.IsCompletedSuccessfully ? _connecting.Result : _connecting.Exception.GetBaseException().Message
+                : null;
+            if (why == null && Laya.Failures > 0) why = Laya.LastError;
+            if (why == null) return;
+            _toldAboutLaya = true;
+            Context.Log($"Laya is not available, conversations keep the game's own outcomes: {why}");
+        }
 
         // saving catches its own errors, and writing must not stall the simulation
         internal void SaveMemory()

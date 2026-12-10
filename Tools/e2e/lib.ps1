@@ -1,6 +1,9 @@
 # Shared by Tour.ps1, Soak.ps1 and the soak scenarios. Dot-source it after setting $SimTool.
 Add-Type -AssemblyName System.Drawing
 
+# no classifier in test runs: an address nothing listens on instead of a server of several GB
+if (-not $env:SIMITONE_LAYA_URL) { $env:SIMITONE_LAYA_URL = 'http://127.0.0.1:9' }
+
 function Sim { & $SimTool @args 2>&1 | Out-Null; return $LASTEXITCODE -eq 0 }
 function Ask { (& $SimTool @args 2>&1) -join ' ' }
 
