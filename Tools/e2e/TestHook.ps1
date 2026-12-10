@@ -23,7 +23,7 @@ function PipeExists { [bool]([IO.Directory]::GetFiles('\\.\pipe\') | Where-Objec
 
 try {
     Write-Host "`n== without -testhook"
-    $env:SIMTOOL_ARGS = ''
+    $env:SIMTOOL_ARGS = '-background'   # behind the player's windows, as with -testhook, but without the pipe
     & $SimTool launch | Out-Null
     Check 'game starts without the flag' ($LASTEXITCODE -eq 0)
     Start-Sleep 3

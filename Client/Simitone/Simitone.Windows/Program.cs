@@ -53,6 +53,7 @@ namespace Simitone.Windows
             bool aa = false;
             bool jit = false;
             bool testHook = false;
+            bool foreground = false, background = false;
             #region User resolution parmeters
 
             FSOEnvironment.Args = string.Join(" ", args);
@@ -101,6 +102,12 @@ namespace Simitone.Windows
                             case "testhook":
                                 testHook = true;
                                 break;
+                            case "background": // open behind other windows, muted (implied by -testhook)
+                                background = true;
+                                break;
+                            case "foreground": // with -testhook: show the window as usual
+                                foreground = true;
+                                break;
                             case string s when s.StartsWith("path"): //The Sims path
                                 path = s.Length > 4 ? s.Substring(4).Trim('"').Replace('\\', '/') + "/" : path;
                                 break;
@@ -110,6 +117,7 @@ namespace Simitone.Windows
             }
             #endregion
             useDX = MonogameLinker.Link(useDX);
+            BackgroundWindow.Enabled = (testHook || background) && !foreground;
             if (testHook) StartTestHook(); // after Link: the input types load MonoGame
 
             FSO.Files.ImageLoaderHelpers.BitmapFunction = BitmapReader;

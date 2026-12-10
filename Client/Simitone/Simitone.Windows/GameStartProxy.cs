@@ -17,7 +17,9 @@ namespace Simitone.Windows
         {
             GameFacade.DirectX = useDX;
             World.DirectX = useDX;
+            var focus = BackgroundWindow.CurrentFocus();
             SimitoneGame game = new SimitoneGame();
+            if (BackgroundWindow.Enabled) BackgroundWindow.Apply(game, focus);
 
             game.Run();
             game.Dispose();

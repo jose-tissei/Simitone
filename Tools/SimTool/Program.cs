@@ -22,6 +22,7 @@ static class Native
     [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
     [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr e);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
@@ -63,7 +64,7 @@ static class Program
                 case "disable": return HookCmds(new[] { "disable" }, false);
                 case "ping": return HookCmds(new[] { "ping" }, false);
                 // game control through the hook (no clicks): see README "Game control"
-                case "sims": case "menu": case "interact": case "rel": case "dialog": case "answer": case "speed": case "global": case "time": case "objs": case "attr": case "persona": case "setrel": case "motives": case "focus": case "convo": case "aa": case "render": case "gotolot": case "families": case "playhouse": case "lotinfo": case "alerts": case "dismiss": case "camera": case "lotname": case "state": case "autodialog": case "locate":
+                case "sims": case "menu": case "interact": case "rel": case "dialog": case "answer": case "speed": case "global": case "time": case "objs": case "attr": case "persona": case "setrel": case "motives": case "focus": case "convo": case "aa": case "render": case "gotolot": case "families": case "playhouse": case "lotinfo": case "alerts": case "dismiss": case "camera": case "lotname": case "state": case "autodialog": case "locate": case "uiopen":
                     return HookQuery(string.Join(" ", a));
                 case "key": return Real ? KeyReal(a[1], a.Length > 2 ? int.Parse(a[2]) : 80) : HookKey(a[1], a.Length > 2 ? int.Parse(a[2]) : 80);
                 case "until": return Until(a.Skip(1).ToArray());
@@ -108,15 +109,24 @@ static class Program
         var gameArgs = string.Join(" ", args.Where(x => x == "--3d").Select(_ => "-3d").Append(Environment.GetEnvironmentVariable("SIMTOOL_ARGS") ?? "")).Trim();
         var psi = new ProcessStartInfo(Path.Combine(AppDir, ProcName + ".exe"), gameArgs)
         { WorkingDirectory = AppDir, UseShellExecute = true }; // shell-execute so the game does not inherit our stdout (would hang callers that pipe us)
+        var front = Native.GetForegroundWindow();
         Process.Start(psi);
         for (int i = 0; i < 60; i++)
         {
             Thread.Sleep(1000);
             var p = Proc();
-            if (p != null) { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) { Console.WriteLine("launched, window ready"); return 0; } }
+            if (p != null) { p.Refresh(); if (p.MainWindowHandle != IntPtr.Zero) { SendBack(p.MainWindowHandle, front); Console.WriteLine("launched, window ready"); return 0; } }
         }
         Console.Error.WriteLine("timed out waiting for window");
         return 1;
+    }
+
+    // the game must not sit on top of what the user is doing (SIMTOOL_FOREGROUND=1 leaves it there)
+    static void SendBack(IntPtr game, IntPtr front)
+    {
+        if (Environment.GetEnvironmentVariable("SIMTOOL_FOREGROUND") == "1") return;
+        Native.SetWindowPos(game, new IntPtr(1) /* bottom */, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 /* keep size and place, do not activate */);
+        if (front != IntPtr.Zero && front != game && Native.GetForegroundWindow() == game) Native.SetForegroundWindow(front);
     }
 
     static int Status()
