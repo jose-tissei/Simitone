@@ -1,7 +1,7 @@
 # One entry point for the tests (TEST-01..03).
 #   pwsh Tools/test.ps1 -Level quick|vm|e2e|soak [-Minutes 30]
 # quick  unit tests, no Sims files            vm   headless game tests (SIMS_PATH or the default Maxis install)
-# e2e    drives out\game with simtool         soak repeats e2e for -Minutes and stops at the first failure
+# e2e    drives out\game with simtool         soak loops tools\e2e\scenarios for -Minutes, stops at the first failure
 # Req: TEST-01
 # Exit code: 0 passed, 1 failed, 2 SKIPPED (something needed is missing; never counted as a pass).
 param(
@@ -54,9 +54,9 @@ switch ($Level) {
     'e2e' { Need-Game; $ok = E2E }
     'soak' {
         Need-Game
-        $end = (Get-Date).AddMinutes($Minutes); $round = 0; $ok = $true
-        while ($ok -and (Get-Date) -lt $end) { $round++; Write-Host "`n#### soak round $round"; $ok = E2E }
-        Write-Host "soak: $round round(s), $(if ($ok) { 'no failures' } else { 'stopped at the first failure' })"
+        if (-not (Test-Path 'Tools\SimTool\out\simtool.exe')) { & dotnet build Tools/SimTool -c Release -o Tools/SimTool/out --nologo -v q | Out-Null }
+        & pwsh -NoProfile -File Tools/e2e/Soak.ps1 -Minutes $Minutes | Out-Host
+        $ok = $LASTEXITCODE -eq 0
     }
 }
 if ($ok) { Write-Host "PASSED ($Level)" -ForegroundColor Green; exit 0 }

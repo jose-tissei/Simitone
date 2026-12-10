@@ -8,9 +8,8 @@ PIE-02  Phase 3
 PIE-03  Phase 3
 PIE-04  Phase 3
 PIE-05  Phase 3
-TEST-04  T10/T11
-TEST-05  T10/T11
-TEST-06  T10/T11
+TEST-05  T11
+TEST-06  T11
 OPT-01  Phase 4
 OPT-02  Phase 4
 OPT-03  Phase 4

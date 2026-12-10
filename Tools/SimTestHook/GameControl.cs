@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -64,7 +64,7 @@ public static class GameControl
 
     static string Execute(string[] p)
     {
-        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss") ? null : GetVM();   // convo commands also work on the neighbourhood map
+        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss" || p[0] == "uiopen") ? null : GetVM();   // convo commands also work on the neighbourhood map
         switch (p[0])
         {
             case "sims": return Sims(vm);
@@ -72,6 +72,9 @@ public static class GameControl
             case "interact": return Interact(vm, Find(vm, p[1]), Find(vm, p[2]), string.Join(" ", p.Skip(3)));
             case "rel": return Rel(Find(vm, p[1]), Find(vm, p[2]));
             case "dialog": return Dialog(vm);
+            case "uiopen":
+                // uiopen <type name>: how many visible UI elements of that type are on the screen (e.g. UIPieMenu)
+                return "ok " + p[1] + "=" + CountUI(FSO.Client.UI.Framework.UIScreen.Current, p[1]);
             case "answer": return Answer(vm, byte.Parse(p[1]));
             case "locate":
             {
@@ -374,6 +377,15 @@ public static class GameControl
     static string J(string s) { return "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ") + "\""; }
 
     // one line of JSON with everything worth knowing about the game right now
+    static int CountUI(FSO.Client.UI.Framework.UIElement element, string type)
+    {
+        if (element == null || !element.Visible) return 0;
+        int n = element.GetType().Name == type ? 1 : 0;
+        var container = element as FSO.Client.UI.Framework.UIContainer;
+        if (container != null) foreach (var child in container.GetChildren()) n += CountUI(child, type);
+        return n;
+    }
+
     static string State()
     {
         var sb = new System.Text.StringBuilder("ok {");

@@ -15,7 +15,6 @@ param(
     [string]$SimTool = (Join-Path $PSScriptRoot '..\SimTool\out\simtool.exe')
 )
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Drawing
 $App = (Resolve-Path $App).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
@@ -30,28 +29,12 @@ function Check([string]$step, [bool]$ok, [string]$why = '') {
     $results[$step] = $ok
     if ($ok) { Write-Host "  PASS  $step" -ForegroundColor Green } else { Write-Host "  FAIL  $step - $why" -ForegroundColor Red }
 }
-function Sim { & $SimTool @args 2>&1 | Out-Null; return $LASTEXITCODE -eq 0 }
-function Ask { (& $SimTool @args 2>&1) -join ' ' }
+. (Join-Path $PSScriptRoot 'lib.ps1')
 function Shot([string]$step) {
-    $png = Join-Path $work "$step.png"
-    if (-not (Sim shot $png)) { throw "screenshot '$step' failed" }
+    $png = Save-Shot (Join-Path $work "$step.png")
     $img = [Drawing.Bitmap]::FromFile($png); $small = New-Object Drawing.Bitmap $img, 960, 540
     $small.Save((Join-Path $Out "$step.jpg"), [Drawing.Imaging.ImageFormat]::Jpeg); $small.Dispose(); $img.Dispose()
     return $png
-}
-# fraction of sampled pixels that differ noticeably between two screenshots
-function PixelDiff([string]$a, [string]$b) {
-    $x = [Drawing.Bitmap]::FromFile($a); $y = [Drawing.Bitmap]::FromFile($b)
-    $n = 0; $d = 0
-    for ($j = 20; $j -lt $x.Height - 20; $j += 12) { for ($i = 20; $i -lt $x.Width - 20; $i += 12) {
-        $p = $x.GetPixel($i, $j); $q = $y.GetPixel($i, $j); $n++
-        if ([math]::Abs($p.R - $q.R) + [math]::Abs($p.G - $q.G) + [math]::Abs($p.B - $q.B) -gt 40) { $d++ } } }
-    $x.Dispose(); $y.Dispose(); return $d / $n
-}
-function Locate([string]$what) {
-    $r = Ask locate $what
-    if ($r -match '^(?:ok )?(\d+) (\d+) hits=') { return @([int]$Matches[1], [int]$Matches[2]) }
-    Write-Host "        locate $what -> $r"; return $null
 }
 # open the pie on a thing: click it, expect the picture to change, click far away to close it again
 function Pie([string]$step, [string]$what) {
@@ -65,17 +48,7 @@ function Pie([string]$step, [string]$what) {
     $null = Sim click 1850 120; $null = Sim wait 2
 }
 
-# ---- protect the player's files -----------------------------------------------------------------------------
-$docs = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Simitone'
-$saveDir = Join-Path $docs 'UserData'
-$saveCopy = Join-Path $work 'UserData'
-if (Test-Path $saveDir) {
-    Copy-Item $saveDir $saveCopy -Recurse -Force
-    $a = (Get-ChildItem $saveDir -Recurse -File).Count; $b = (Get-ChildItem $saveCopy -Recurse -File).Count
-    if ($a -ne $b) { throw "save backup incomplete ($b of $a files); nothing was started" }
-}
-$settings = @{}
-foreach ($f in Get-ChildItem $docs -File) { $settings[$f.FullName] = [IO.File]::ReadAllBytes($f.FullName) }
+$saved = Protect-UserFiles $work
 
 try {
     Write-Host "`n== neighbourhood"
@@ -117,7 +90,7 @@ try {
     } else { Check 'pie-object' $false "no fountain on the lot: $objs" }
 
     Write-Host "`n== save"
-    $houseFile = Join-Path $saveDir ('Houses\House{0:00}.iff' -f $House)
+    $houseFile = Join-Path $saved.SaveDir ('Houses\House{0:00}.iff' -f $House)
     $was = if (Test-Path $houseFile) { (Get-Item $houseFile).LastWriteTimeUtc } else { [datetime]::MinValue }
     $null = Sim key f4; $null = Sim wait 3
     $null = Sim click $SaveClick[0] $SaveClick[1]; $null = Sim wait 12
@@ -130,13 +103,7 @@ finally {
     $null = Sim disable
     $null = Sim kill
     Start-Sleep 3
-    if (Test-Path $saveCopy) {
-        # mirror: also removes files the tour's save added
-        robocopy $saveCopy $saveDir /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
-        if ($LASTEXITCODE -ge 8) { Write-Host "SAVE RESTORE FAILED, the copy is kept at $saveCopy" -ForegroundColor Red }
-        else { Write-Host 'saved game restored' -ForegroundColor DarkGray; Remove-Item $work -Recurse -Force }
-    }
-    foreach ($f in $settings.Keys) { [IO.File]::WriteAllBytes($f, $settings[$f]) }
+    if (Restore-UserFiles $saved) { Remove-Item -LiteralPath $work -Recurse -Force }
     Remove-Item Env:SIMTOOL_ARGS -ErrorAction SilentlyContinue
 }
 

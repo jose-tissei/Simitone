@@ -80,6 +80,7 @@ graph TD
 - **Interface**: `interface IModule { string Id; void Start(ModContext ctx); void Stop(); }`; `ModContext` exposes `Hooks`, `Pages`, `Config`, `Log`, `Notify`.
 - `Dispatch(module, action)`: the one sanctioned try/catch: on exception → `Disable(module)`, log with stack, notice, close its pages.
 - Config: `Documents/Simitone/mods.ini` (`[modules] pie=on …`).
+- Log: `Documents/Simitone/mods.log`; a disabled module writes a line containing `ModHost fault` (the soak runner fails on it).
 
 ### PageHost
 - **Purpose**: single owner of open UI (HTML pages, pie, mini-game UIs).
