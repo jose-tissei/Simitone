@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Simitone.Client\Simitone.Client.csproj" />
+    <ProjectReference Include="..\Simitone.HtmlUi\Simitone.HtmlUi.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- pure pie rules, shared with the patched build until it retires -->

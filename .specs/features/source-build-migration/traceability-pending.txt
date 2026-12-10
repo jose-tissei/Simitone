@@ -1,8 +1,5 @@
 # Requirements without a test yet. Remove a line in the commit that adds the test.
-PIE-01  Phase 3
-PIE-04  Phase 3
 PIE-05  Phase 3
-TEST-06  CI job written (tools-ci.yml), not yet run: needs a push
 OPT-01  Phase 4
 OPT-03  Phase 4
 CONV-01  Phase 5

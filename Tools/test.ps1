@@ -2,7 +2,8 @@
 #   pwsh Tools/test.ps1 -Level quick|vm|e2e|soak [-Minutes 30]
 # quick  unit tests, no Sims files            vm   headless game tests (SIMS_PATH or the default Maxis install)
 # e2e    drives out\game with simtool         soak loops tools\e2e\scenarios for -Minutes, stops at the first failure
-# Req: TEST-01
+# (the CI job "source" runs the build and the quick level: TEST-06)
+# Req: TEST-01, TEST-06
 # Exit code: 0 passed, 1 failed, 2 SKIPPED (something needed is missing; never counted as a pass).
 param(
     [Parameter(Mandatory)][ValidateSet('quick', 'vm', 'e2e', 'soak')][string]$Level,
@@ -39,6 +40,8 @@ function E2E {
     & pwsh -NoProfile -File Tools/e2e/Events.ps1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
     & pwsh -NoProfile -File Tools/e2e/Pages.ps1 | Out-Host
+    if ($LASTEXITCODE -ne 0) { return $false }
+    & pwsh -NoProfile -File Tools/e2e/Pie.ps1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
     # -Command: the game argument starts with a dash, which -File would read as a parameter name
     $shots = Join-Path ([IO.Path]::GetTempPath()) 'simitone-e2e-tour'

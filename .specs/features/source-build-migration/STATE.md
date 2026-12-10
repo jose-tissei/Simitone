@@ -68,3 +68,15 @@ quick, vm (1 data-dependent skip) and e2e pass. Not run: soak, CI. No feature mo
 - **D8: `SubroutineCalled` only observes** (calling frame + routine number), which is all the old patch did.
 - **D9: an unfocused test game gets no mouse buttons or keys.** MonoGame reports desktop-wide buttons and calls a window that
   opened behind the others active, so the player's clicks opened pie menus in test runs. The host now supplies the real focus.
+
+## Phase 3: pie menu (2026-12-10)
+
+Done: T18 layout/hit-test, T19 menu tree, T20 filter, T21 PieMenu + PieModule (`Simitone.Mods/Pie`). The source build shows
+our pie; `mods.ini` `[modules] pie=off` gives back the game's. e2e `Pie.ps1` covers submenu, back, queueing and every way
+of closing it. Next: T22 soak.
+
+- **D10: T23 came first** (the pie draws with it). `Simitone.HtmlUi` links the sources in `Tools/HtmlUi` instead of moving
+  them, because the patched build still compiles them there; they move at T40.
+- **D11: a closed page hides at once and leaves the screen on the next frame** (`PageElement`): removing a child while the
+  screen is drawing its children would crash.
+- The career and "MarkAsked" parts of the old pie are not in the module (careers deferred; asked topics belong to T27).

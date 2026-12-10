@@ -1,7 +1,7 @@
 # The pie menu opens on a Sim and on an object, and closes on a click elsewhere.
 param([Parameter(Mandatory)][string]$Out)
 function Assert-Pie([string]$count, [string]$when) {
-    if (-not (Sim until 5 "UIPieMenu=$count$" uiopen UIPieMenu)) { throw "${when}: $(Ask uiopen UIPieMenu), expected $count" }
+    if (-not (Sim until 5 "PieMenu=$count$" uiopen PieMenu)) { throw "${when}: $(Ask uiopen PieMenu), expected $count" }
 }
 function Pie([string]$name, [string]$what) {
     $pt = Locate $what

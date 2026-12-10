@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -64,7 +64,7 @@ public static class GameControl
 
     static string Execute(string[] p)
     {
-        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss" || p[0] == "uiopen") ? null : GetVM();   // convo commands also work on the neighbourhood map
+        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss" || p[0] == "uiopen" || p[0] == "uiitems") ? null : GetVM();   // convo commands also work on the neighbourhood map
         switch (p[0])
         {
             case "sims": return Sims(vm);
@@ -75,6 +75,14 @@ public static class GameControl
             case "uiopen":
                 // uiopen <type name>: how many visible UI elements of that type are on the screen (e.g. UIPieMenu)
                 return "ok " + p[1] + "=" + CountUI(FSO.Client.UI.Framework.UIScreen.Current, p[1]);
+            case "uiitems":
+            {
+                // uiitems <type name>: what the first such element says it shows, as "name@x,y;..." (its TestDescribe())
+                var element = FindUI(FSO.Client.UI.Framework.UIScreen.Current, p[1]);
+                var describe = element?.GetType().GetMethod("TestDescribe", Type.EmptyTypes);
+                if (describe == null) throw new Exception("no " + p[1] + " with TestDescribe on the screen");
+                return "ok " + (string)describe.Invoke(element, null);
+            }
             case "answer": return Answer(vm, byte.Parse(p[1]));
             case "locate":
             {
@@ -384,6 +392,20 @@ public static class GameControl
         var container = element as FSO.Client.UI.Framework.UIContainer;
         if (container != null) foreach (var child in container.GetChildren()) n += CountUI(child, type);
         return n;
+    }
+
+    static FSO.Client.UI.Framework.UIElement FindUI(FSO.Client.UI.Framework.UIElement element, string type)
+    {
+        if (element == null || !element.Visible) return null;
+        if (element.GetType().Name == type) return element;
+        var container = element as FSO.Client.UI.Framework.UIContainer;
+        if (container == null) return null;
+        foreach (var child in container.GetChildren())
+        {
+            var found = FindUI(child, type);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     static string State()

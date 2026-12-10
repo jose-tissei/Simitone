@@ -178,11 +178,12 @@ namespace Simitone.Windows
         {
             var config = Simitone.Mods.ModsConfig.Load(Path.Combine(FSOEnvironment.UserDir, "mods.ini"));
             var log = new Simitone.Mods.ModLog(Path.Combine(FSOEnvironment.UserDir, "mods.log"));
-            // feature modules are registered here, in the order they run
             var host = new Simitone.Mods.ModHost(config, log.Write, Simitone.Mods.FaultNotice.Show, new Simitone.Mods.LotState());
             if (testFault) host.Register(new Simitone.Mods.TestFaultModule());
             if (testProbe) host.Register(new Simitone.Mods.TestProbeModule());
             if (testPage) host.Register(new Simitone.Mods.TestPageModule());
+            // feature modules, in the order they run (after the test ones, which watch requests without taking them)
+            host.Register(new Simitone.Mods.Pie.PieModule());
             host.Start();
         }
 
