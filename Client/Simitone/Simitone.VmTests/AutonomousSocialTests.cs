@@ -42,6 +42,27 @@ namespace Simitone.VmTests
         });
 
         [SkippableFact]
+        public void ASimWhoIsAsleepNeitherTalksNorIsTalkedTo()
+        {
+            var asleep = new List<string>();
+            var sleptThroughTheNight = false;
+            Day(on: true, (_, _) =>
+            {
+                Assert.True(sleptThroughTheNight, "nobody slept, so the day proved nothing");
+                Assert.True(asleep.Count == 0, $"{asleep.Count} chats with a sleeping Sim: {string.Join(" | ", asleep.Take(5))}");
+            }, onExchange: (vm, exchange) =>
+            {
+                foreach (var id in new[] { exchange.SpeakerId, exchange.ListenerId })
+                    if (vm.GetObjectById(id) is VMAvatar sim && Asleep(sim)) asleep.Add($"{sim.Name} at {vm.Context.Clock.Hours}h");
+            }, onTick: vm => sleptThroughTheNight |= vm.Entities.OfType<VMAvatar>().Any(Asleep));
+        }
+
+        // in bed, on the sofa or passed out on the floor
+        private static bool Asleep(VMAvatar sim) =>
+            sim.GetMotiveData(VMMotive.SleepState) != 0 ||
+            sim.Animations.Any(a => a.Anim?.Name is string name && (name.Contains("sleep") || name.Contains("sofa-nap")));
+
+        [SkippableFact]
         public void WhatHappensOnTheLotBecomesNewsThatIsKept()
         {
             var folder = Directory.CreateTempSubdirectory("simitone-news-").FullName;
@@ -63,7 +84,8 @@ namespace Simitone.VmTests
         [SkippableFact]
         public void SwitchedOffNobodyChats() => Day(on: false, (exchanges, _) => Assert.Empty(exchanges));
 
-        private void Day(bool on, Action<List<SocialExchange>, List<string>> check, string folder = null, bool learnsSomething = false)
+        private void Day(bool on, Action<List<SocialExchange>, List<string>> check, string folder = null, bool learnsSomething = false,
+            Action<VM, SocialExchange> onExchange = null, Action<VM> onTick = null)
         {
             Skip.IfNot(_fixture.SkipReason == null, _fixture.SkipReason);
             var log = new List<string>();
@@ -78,6 +100,7 @@ namespace Simitone.VmTests
             {
                 module.Enabled = on;
                 var vm = _fixture.LoadHouse(House);
+                if (onExchange != null) module.Exchanged += exchange => onExchange(vm, exchange);
                 var sims = vm.Entities.OfType<VMAvatar>().Where(s => !s.IsPet).ToList();
                 restore = KeepRelationships(sims); // the neighbourhood is shared with the other tests
                 var adult = sims.First(s => s.GetPersonData(VMPersonDataVariable.PersonsAge) >= 18);
@@ -92,6 +115,7 @@ namespace Simitone.VmTests
                     if (tick % 2000 == 0) sims.ForEach(s => s.SetMotiveData(VMMotive.Social, -20));
                     if (learnsSomething && tick == 1000) adult.SetPersonData(VMPersonDataVariable.CookingSkill, (short)(adult.GetPersonData(VMPersonDataVariable.CookingSkill) + 100));
                     vm.Tick();
+                    onTick?.Invoke(vm);
                     // some messages leave the game paused until the screen resumes it, as the player would
                     if (vm.SpeedMultiplier <= 0 && vm.GlobalBlockingDialog == null) vm.SpeedMultiplier = 1;
                 }

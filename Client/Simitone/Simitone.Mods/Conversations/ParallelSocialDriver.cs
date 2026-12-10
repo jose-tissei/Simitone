@@ -96,8 +96,14 @@ namespace Simitone.Mods.Conversations
         /// <summary>A grown Sim who is on the lot, awake and not in one of the game's own social scripts.</summary>
         public static bool IsEligible(VMAvatar sim) =>
             sim != null && !sim.Dead && !sim.IsPet && sim.Position != LotTilePos.OUT_OF_WORLD &&
-            sim.GetPersonData(VMPersonDataVariable.PersonsAge) >= 18 && sim.GetMotiveData(VMMotive.SleepState) <= 40 &&
+            sim.GetPersonData(VMPersonDataVariable.PersonsAge) >= 18 && !IsAsleep(sim) &&
             sim.GetPersonData(VMPersonDataVariable.SocialTargetID) <= 0;
+
+        // The game's SleepState is 0 awake and negative asleep (bed -40, nap -20, passed out -50). A nap on the sofa goes
+        // back to 0 while the Sim still lies there, so what the body is doing counts too.
+        private static bool IsAsleep(VMAvatar sim) =>
+            sim.GetMotiveData(VMMotive.SleepState) != 0 ||
+            sim.Animations.Any(a => a.Anim?.Name is string name && (name.Contains("sleep") || name.Contains("sofa-nap")));
 
         public static bool SameRoom(VM vm, VMAvatar a, VMAvatar b)
         {
@@ -263,7 +269,7 @@ namespace Simitone.Mods.Conversations
             foreach (var due in _later.Where(l => _tick >= l.Due).ToList())
             {
                 _later.Remove(due);
-                if (vm.GetObjectById(due.Speaker) is VMAvatar a && vm.GetObjectById(due.Listener) is VMAvatar b)
+                if (vm.GetObjectById(due.Speaker) is VMAvatar a && vm.GetObjectById(due.Listener) is VMAvatar b && !IsAsleep(a) && !IsAsleep(b))
                     _module.Say(vm, a, due.SpeakerName, due.Line, b, due.ListenerName, due.Reply);
             }
         }
