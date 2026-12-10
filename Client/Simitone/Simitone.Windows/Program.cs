@@ -183,7 +183,9 @@ namespace Simitone.Windows
             if (testProbe) host.Register(new Simitone.Mods.TestProbeModule());
             if (testPage) host.Register(new Simitone.Mods.TestPageModule());
             // feature modules, in the order they run (after the test ones, which watch requests without taking them)
-            host.Register(new Simitone.Mods.Pie.PieModule());
+            var settings = new Simitone.Mods.ModSettings(FSOEnvironment.UserDir);
+            host.Register(new Simitone.Mods.Pie.PieModule(settings));
+            host.Register(new Simitone.Mods.Pages.OptionsModule(settings));
             host.Start();
         }
 

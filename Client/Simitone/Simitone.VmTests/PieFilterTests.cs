@@ -31,7 +31,8 @@ namespace Simitone.VmTests
             var rawSelf = Names(vm, me, me);
 
             var host = new ModHost(new ModsConfig(), _ => { });
-            host.Register(new PieModule());
+            var settings = new ModSettings();
+            host.Register(new PieModule(settings));
             host.Start();
             try
             {
@@ -42,6 +43,11 @@ namespace Simitone.VmTests
                 Assert.NotEqual(raw, shown);
 
                 Assert.Equal(rawSelf, Names(vm, me, me));
+
+                // "Classic" on the Options page gives the game's own list back
+                settings.FullMenu = true;
+                Assert.Equal(raw, Names(vm, other, me));
+                settings.FullMenu = false;
 
                 other.SetPersonData(VMPersonDataVariable.PersonsAge, 9);
                 var asChild = Names(vm, other, me);

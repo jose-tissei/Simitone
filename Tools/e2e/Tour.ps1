@@ -93,7 +93,11 @@ try {
     $houseFile = Join-Path $saved.SaveDir ('Houses\House{0:00}.iff' -f $House)
     $was = if (Test-Path $houseFile) { (Get-Item $houseFile).LastWriteTimeUtc } else { [datetime]::MinValue }
     $null = Sim key f4; $null = Sim wait 3
-    $null = Sim click $SaveClick[0] $SaveClick[1]; $null = Sim wait 12
+    # our Options page says where its Save button is; the game's own bar is at -SaveClick
+    $null = Sim wait 2
+    if ((Ask uiitems OptionsPage) -match 'save@(\d+),(\d+)') { $null = Sim click $Matches[1] $Matches[2] }
+    else { $null = Sim click $SaveClick[0] $SaveClick[1] }
+    $null = Sim wait 12
     $null = Shot 'after-save'
     Check 'save writes the house' ((Test-Path $houseFile) -and ((Get-Item $houseFile).LastWriteTimeUtc -gt $was)) "$houseFile not updated"
     Check 'game still responding' ((Ask status) -match 'responding=True') (Ask status)

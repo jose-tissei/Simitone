@@ -1,6 +1,6 @@
 <html>
 <body>
-<div class="dlg" style="width: 960px; height: 800px;">
+<div class="dlg" style="width: 960px; height: <!--#if hasAi-->800px<!--#else-->560px<!--/if-->;">
   <div class="head">
     <span class="ic s32 i-gear"></span><span>Options</span>
     <span class="spacer"></span>
@@ -41,6 +41,7 @@
       <div class="hr"></div>
       <!--/if-->
 
+      <!--#if hasAi-->
       <div style="flex-direction: row; align-items: center; gap: 10px;">
         <span class="t-over">Sims AI</span><div class="chip info"><span class="ic s16 i-bolt"></span><span>Mod</span></div>
         <span class="spacer"></span>
@@ -54,6 +55,9 @@
         <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Gossip</span><span class="sub">Sims pass on what they saw. It shows up in each Sim's News.</span></div>
         <!--#if gossip--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
       </div>
+      <!--#else-->
+      <span class="t-over">Style</span>
+      <!--/if-->
       <div class="orow" data-action="toggle-menu">
         <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Pie menu style</span><span class="sub">How actions appear around a Sim.</span></div>
         <div class="seg"><div class="opt<!--#if simple--> on<!--/if-->"><span>Simplified</span></div><div class="opt<!--#if simple--><!--#else--> on<!--/if-->"><span>Classic</span></div></div>

@@ -81,3 +81,13 @@ faulted (about 65 minutes; `Soak.ps1 -Only 20-pie -Rounds 25`). Phase 3 is compl
 - **D11: a closed page hides at once and leaves the screen on the next frame** (`PageElement`): removing a child while the
   screen is drawing its children would crash.
 - The career and "MarkAsked" parts of the old pie are not in the module (careers deferred; asked topics belong to T27).
+
+## Phase 4: pages (2026-12-10)
+
+T24 done: `Simitone.Mods/Pages` shows `sims_options.html` on the Options button (button and F4), paused, with Save,
+Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1` (20 in `test.ps1`). `mods.ini`
+`[modules] options=off` gives back the game's bar.
+
+- **D12: the page shows only switches something listens to.** The conversation and gossip rows return with the
+  conversations module (Phase 5, `hasAi`); view and graphics rows stay hidden (G5).
+- **D13: the settings keep the patched build's files** (`conversations.menu`, `conversations.theme` in the user folder).
