@@ -2,6 +2,7 @@
 # scenario, a "ModHost fault" line in Documents\Simitone\mods.log, or a game that stopped responding, and keeps the
 # screenshots and logs in -Out.
 #   pwsh Tools/e2e/Soak.ps1 -Minutes 30 [-App out\game] [-House 7]
+# -Only <name> runs only the scenarios whose name contains it; -Rounds N stops after N rounds instead of after a time.
 # A scenario is a script that throws when something is wrong; it gets -Out (a folder for its screenshots) and can use
 # lib.ps1. Needs a 1920x1080 window. Exit code 0 = no failure.
 # Req: TEST-04
@@ -11,6 +12,8 @@ param(
     [string]$Proc = 'Simitone',
     [string]$GameArgs = ' -testhook',
     [int]$House = 7,
+    [string]$Only = '',
+    [int]$Rounds = 0,
     [string]$Scenarios = (Join-Path $PSScriptRoot 'scenarios'),
     [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) ('simitone-soak\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),
     [string]$SimTool = (Join-Path $PSScriptRoot '..\SimTool\out\simtool.exe')
@@ -18,7 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib.ps1')
 $App = (Resolve-Path $App).Path
-$files = @(Get-ChildItem $Scenarios -Filter *.ps1 | Sort-Object Name)
+$files = @(Get-ChildItem $Scenarios -Filter *.ps1 | Sort-Object Name | Where-Object { $_.BaseName -like "*$Only*" })
 if (-not $files) { Write-Host "no scenarios in $Scenarios" -ForegroundColor Red; exit 1 }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
@@ -49,7 +52,7 @@ try {
             Assert-Healthy
         }
         Write-Host "round $round ok"
-    } while ((Get-Date) -lt $end)
+    } while ($(if ($Rounds) { $round -lt $Rounds } else { (Get-Date) -lt $end }))
 }
 catch {
     $failure = "round $round, ${where}: $($_.Exception.Message)"

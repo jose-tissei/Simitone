@@ -44,13 +44,23 @@ function Protect-UserFiles([string]$work) {
 # returns $false when the save could not be put back (the copy is then kept)
 function Restore-UserFiles($saved) {
     $ok = $true
+    # settings first: nothing below may keep them from being put back
+    foreach ($f in $saved.Settings.Keys) { [IO.File]::WriteAllBytes($f, $saved.Settings[$f]) }
     if (Test-Path $saved.Copy) {
         # mirror: also removes files a save added
         robocopy $saved.Copy $saved.SaveDir /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { Write-Host "SAVE RESTORE FAILED, the copy is kept at $($saved.Copy)" -ForegroundColor Red; $ok = $false }
-        else { Write-Host 'saved game restored' -ForegroundColor DarkGray; Remove-Item -LiteralPath $saved.Copy -Recurse -Force }
+        else {
+            Write-Host 'saved game restored' -ForegroundColor DarkGray
+            # Remove-Item fails on short (8.3) paths, and a leftover copy must not end the script before its verdict
+            try {
+                # the game's own files include read-only ones
+                foreach ($file in [IO.Directory]::GetFiles($saved.Copy, '*', 'AllDirectories')) { [IO.File]::SetAttributes($file, 'Normal') }
+                [IO.Directory]::Delete($saved.Copy, $true)
+            }
+            catch { Write-Host "the copy was left at $($saved.Copy): $_" -ForegroundColor DarkGray }
+        }
     }
-    foreach ($f in $saved.Settings.Keys) { [IO.File]::WriteAllBytes($f, $saved.Settings[$f]) }
     return $ok
 }
 

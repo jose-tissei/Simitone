@@ -73,7 +73,8 @@ quick, vm (1 data-dependent skip) and e2e pass. Not run: soak, CI. No feature mo
 
 Done: T18 layout/hit-test, T19 menu tree, T20 filter, T21 PieMenu + PieModule (`Simitone.Mods/Pie`). The source build shows
 our pie; `mods.ini` `[modules] pie=off` gives back the game's. e2e `Pie.ps1` covers submenu, back, queueing and every way
-of closing it. Next: T22 soak.
+of closing it. T22 done: 25 rounds of `scenarios/20-pie.ps1` = 500 opens on a Sim and an object, all acted, none
+faulted (about 65 minutes; `Soak.ps1 -Only 20-pie -Rounds 25`). Phase 3 is complete. Next: Phase 4 (T24, T25).
 
 - **D10: T23 came first** (the pie draws with it). `Simitone.HtmlUi` links the sources in `Tools/HtmlUi` instead of moving
   them, because the patched build still compiles them there; they move at T40.
