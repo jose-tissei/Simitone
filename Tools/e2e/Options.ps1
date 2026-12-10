@@ -54,10 +54,22 @@ try {
     $null = Save-Shot (Join-Path $Out 'options.png')
     if ((Ask uiopen UIButtonSubpanel) -notmatch '=0$') { throw "the game's own Options bar is shown too: $(Ask uiopen UIButtonSubpanel)" }
     $controls = Controls
-    foreach ($a in 'close', 'save', 'hood', 'quit', 'toggle-menu', 'toggle-theme') {
+    foreach ($a in 'close', 'save', 'hood', 'quit', 'toggle-convo', 'toggle-gossip', 'toggle-menu', 'toggle-theme') {
         if (-not $controls.ContainsKey($a)) { throw "the page has no '$a' control: $($controls.Keys -join ', ')" }
     }
-    if ($controls.ContainsKey('toggle-convo')) { throw 'the page shows conversation switches that nothing listens to' }
+    # the two conversation switches: off and back on, each kept in its own file
+    $docs = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Simitone'
+    foreach ($switch in @(@('toggle-convo', 'conversations.profile'), @('toggle-gossip', 'conversations.gossip.flag'))) {
+        $control, $file = $switch
+        $path = Join-Path $docs $file
+        $before = if (Test-Path $path) { (Get-Content $path -Raw).Trim() } else { 'on' }
+        foreach ($expected in @($(if ($before -eq 'off') { 'on', 'off' } else { 'off', 'on' }))) {
+            Click (Controls)[$control]
+            $null = Sim wait 3
+            $now = if (Test-Path $path) { (Get-Content $path -Raw).Trim() } else { 'on' }
+            if ($now -ne $expected) { throw "$control kept '$now', expected '$expected'" }
+        }
+    }
 
     Click $controls['toggle-theme']
     $null = Sim wait 5

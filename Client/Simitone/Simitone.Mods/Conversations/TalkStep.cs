@@ -205,6 +205,7 @@ namespace Simitone.Mods.Conversations
                 Tone = tone,
                 GameOutcome = quality,
                 Outcome = quality,
+                Quality = quality,
                 // the player's own words are what the Sim says
                 Line = string.IsNullOrEmpty(words) ? Fill(_module.Bank.SpeakerLine("talk", tone, _random)) : words,
                 Reply = Fill(_module.Bank.ReplyLine("talk", quality, temperament, _random)),

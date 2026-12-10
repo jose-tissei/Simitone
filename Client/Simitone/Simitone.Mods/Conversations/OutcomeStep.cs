@@ -259,6 +259,7 @@ namespace Simitone.Mods.Conversations
                 Tone = p.Tone,
                 GameOutcome = gameOutcome,
                 Outcome = outcome,
+                Quality = quality,
                 Line = p.Lines[(int)p.Tone],
                 Reply = DialogueBank.Fill(_module.Bank.ReplyLine(p.Key, quality, temperament, _random), p.Speaker.Name, p.Listener.Name, p.Listener.JobTitle),
             };

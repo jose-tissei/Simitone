@@ -114,3 +114,7 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
   News is read from `conversations.gossip.json`; recording it comes with T29.
 - Two test fixes: `10-modes.ps1` pressed F1 after Options (since T24 that opens the Sim picker), and `test.ps1` now always
   rebuilds simtool, so a new verb is never missing.
+- **T29 done.** `Conversations/ParallelSocialDriver` and `GossipDirector` on the Tick hook: Sims chat on their own, news is
+  recorded and saved, and the Options page has the conversation and gossip switches back (D12 lifted). Test:
+  `VmTests/AutonomousSocialTests` plays a day on house 5 (33 chats), since house 7's family walks off (B1). The test answers
+  every message and resumes the game after the ones that leave it paused.

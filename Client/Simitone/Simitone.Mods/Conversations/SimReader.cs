@@ -53,7 +53,7 @@ namespace Simitone.Mods.Conversations
         }
 
         // short term and long term, from the neighbourhood (TS1) or what the lot knows
-        private static void Relationship(VM vm, VMAvatar from, VMAvatar to, out short shortTerm, out short longTerm)
+        public static void Relationship(VM vm, VMAvatar from, VMAvatar to, out short shortTerm, out short longTerm)
         {
             shortTerm = 0;
             longTerm = 0;

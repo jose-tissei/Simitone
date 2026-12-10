@@ -23,6 +23,8 @@ namespace Simitone.Mods.Conversations
         /// <summary>The outcome the game computed and the one it got back: at most one step apart.</summary>
         public int GameOutcome, Outcome;
         public string Line, Reply;
+        /// <summary>How it went, 1 bad to 3 great.</summary>
+        public int Quality;
     }
 
     /// <summary>
@@ -47,6 +49,10 @@ namespace Simitone.Mods.Conversations
         private SimMemoryPage _memoryPage;
         private TalkSheetPage _talkSheet;
         private GossipBook _news = new GossipBook();
+        private GossipDirector _gossip;
+        private ParallelSocialDriver _social;
+        private bool _gossipEnabled = true;
+        private bool _running;
 
         // UIScreen.Current throws when there is no interface at all (headless)
         private static UIScreen Screen => GameFacade.Screens?.CurrentUIScreen;
@@ -63,6 +69,11 @@ namespace Simitone.Mods.Conversations
         public Func<VMEntity, VMEntity, bool> PlayerControls;
         public event Action<ConvoDecision> Decided;
         public ConvoDecision LastDecision { get; private set; }
+        /// <summary>Two Sims chatted on their own.</summary>
+        public event Action<SocialExchange> Exchanged;
+
+        /// <summary>Started and not switched off in mods.ini or after a fault.</summary>
+        public bool Running => _running;
 
         public string Id => "conversations";
 
@@ -89,7 +100,23 @@ namespace Simitone.Mods.Conversations
             }
         }
 
+        /// <summary>The Options page switch for news going round.</summary>
+        public bool GossipEnabled
+        {
+            get => _gossipEnabled;
+            set
+            {
+                _gossipEnabled = value;
+                if (_folder != null) File.WriteAllText(GossipFlagPath, value ? "on" : "off");
+            }
+        }
+
+        // for the Options page: a server that has just failed is not "running", also before the client gives it a rest
+        internal string LayaState => Laya.Available && Laya.Failures == 0 ? "up" : Laya.Configured ? "paused" : "off";
+
         private string ProfilePath => Path.Combine(_folder, "conversations.profile");
+        private string GossipFlagPath => Path.Combine(_folder, "conversations.gossip.flag");
+        private string GossipPath => Path.Combine(_folder, "conversations.gossip.json");
         private string MemoryPath => Path.Combine(_folder, "conversations.memory.json");
 
         public void Start(ModContext context)
@@ -100,14 +127,22 @@ namespace Simitone.Mods.Conversations
             Memory = _folder == null ? new SocialMemory() : SocialMemory.Load(MemoryPath);
             _enabled = _folder == null || !File.Exists(ProfilePath) || File.ReadAllText(ProfilePath).Trim().ToLowerInvariant() != "off";
 
-            if (_folder != null) _news = GossipBook.Load(Path.Combine(_folder, "conversations.gossip.json"));
+            _gossipEnabled = _folder == null || !File.Exists(GossipFlagPath) || File.ReadAllText(GossipFlagPath).Trim().ToLowerInvariant() != "off";
+            _news = _folder == null ? new GossipBook() : GossipBook.Load(GossipPath);
+            _gossip = new GossipDirector(context, _news, _folder == null ? null : GossipPath);
+            _social = new ParallelSocialDriver(this, _gossip);
+            _running = true;
             context.Hooks.MainPanelCreated(AddToPanel);
 
             var outcome = new OutcomeStep(this);
             var talk = new TalkStep(this);
             context.Hooks.ContextReady(lot => outcome.Install(lot, talk));
             context.Hooks.SubroutineCalled(talk.OnSubroutine);
-            context.Hooks.Tick((_, _) => WatchLaya());
+            context.Hooks.Tick((vm, _) =>
+            {
+                WatchLaya();
+                _social.OnTick(vm);
+            });
             context.Hooks.PieMenuRequested(request =>
             {
                 MarkAsked(request.Caller, request.Target);
@@ -177,6 +212,7 @@ namespace Simitone.Mods.Conversations
 
         public void Stop()
         {
+            _running = false;
             _balloons = null;
             _memoryPage = null;
             _talkSheet = null;
@@ -222,13 +258,21 @@ namespace Simitone.Mods.Conversations
         {
             LastDecision = decision;
             Context.Log($"{speakerName} -> {listenerName}: {decision.Interaction} ({decision.Tone}) outcome {decision.GameOutcome} -> {decision.Outcome}");
-            if (Screen != null) // none headless
-            {
-                _balloons ??= new Balloons(Context);
-                Context.Pages.Open(_balloons);
-                _balloons.Say(vm, speaker, speakerName, decision.Line, listener, listenerName, decision.Reply);
-            }
+            Say(vm, speaker, speakerName, decision.Line, listener, listenerName, decision.Reply);
+            if (_gossipEnabled) _gossip.OnInteraction(vm, speaker as VMAvatar, listener as VMAvatar, decision.Interaction, decision.Quality);
             Decided?.Invoke(decision);
+        }
+
+        internal void Report(SocialExchange exchange) => Exchanged?.Invoke(exchange);
+
+        internal void Log(string message) => Context.Log(message);
+
+        internal void Say(VM vm, VMEntity speaker, string speakerName, string line, VMEntity listener, string listenerName, string reply)
+        {
+            if (Screen == null) return; // none headless
+            _balloons ??= new Balloons(Context);
+            Context.Pages.Open(_balloons);
+            _balloons.Say(vm, speaker, speakerName, line, listener, listenerName, reply);
         }
     }
 }
