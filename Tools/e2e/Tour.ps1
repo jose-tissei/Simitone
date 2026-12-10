@@ -107,7 +107,7 @@ finally {
     Remove-Item Env:SIMTOOL_ARGS -ErrorAction SilentlyContinue
 }
 
-[ordered]@{ build = $App; steps = $results } | ConvertTo-Json | Set-Content (Join-Path $Out "$Name.json") -Encoding utf8
+[ordered]@{ build = (Join-Path (Split-Path (Split-Path $App) -Leaf) (Split-Path $App -Leaf)); steps = $results } | ConvertTo-Json | Set-Content (Join-Path $Out "$Name.json") -Encoding utf8
 $failed = @($results.Values | Where-Object { -not $_ }).Count
 Write-Host "`n$($results.Count - $failed) passed, $failed failed"
 exit ([int]($failed -gt 0))

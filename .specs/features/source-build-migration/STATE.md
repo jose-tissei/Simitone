@@ -14,7 +14,12 @@ Branch `source-build` (Simitone) · FreeSO submodule on `jose-tissei/FreeSO` bra
 | T6 | Tour 10/10 on both builds, `RoundTrip.ps1` 9/9 both save directions; parity.md filled. Found and fixed: source build had no active Sim with a played save |
 | T7 | `Tools/install.ps1` → `the-sims-source` + "Simitone (Source)" shortcut (old installs hash-identical); `Tools/test.ps1 -Level quick\|vm\|e2e\|soak` (exit 2 = SKIPPED). quick, vm, e2e pass; soak not yet run |
 
-Phase 0 is complete. Next: Phase 1 (T8…, test harness).
+| T8 | `Simitone.Mods.Tests/ModRules`: no reflection, no patching libraries, catch must rethrow or call `ModHost` |
+| T9 | `Tools/Check-Traceability.ps1` + `traceability-pending.txt`; runs in quick |
+| T10 | `Tools/e2e/Soak.ps1` + `scenarios/` (modes, pie); 3 rounds clean; stops on an injected fault or failing scenario |
+| T11 | `Tools/hooks/pre-push` (build, quick, vm, e2e; verified blocking and passing against a local repo); CI job `source` written, **not yet run** (needs a push) |
+
+Phases 0 and 1 are complete apart from the first CI run. Next: Phase 2 (T12–T15, T17; T16 deferred).
 
 ## Decisions
 
@@ -39,6 +44,11 @@ Phase 0 is complete. Next: Phase 1 (T8…, test harness).
 
 - **D5 (T6): TS1 local player persist ID is `VMTS1ActivatorNew.LocalPlayerPersistID` (65537)** everywhere. The loader gives the saved
   selected Sim that ID; joining as ID 1 overwrote it. Join now keeps the selected Sim, else the first family member.
+
+- **D6: test runs stay in the background** (`-testhook`/`-background`, `-foreground` to see it). The window is sent behind all
+  others and muted. Off-screen does not work (blank screenshots).
+- **D7: pie state comes from the game** (`uiopen UIPieMenu`), not from pixels. Walls cut away around the pointer, so any
+  screenshot comparison parks the pointer first.
 
 ## Open
 

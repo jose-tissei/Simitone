@@ -1,5 +1,5 @@
 {
-  "build": "out/game",
+  "build": "out\game",
   "steps": {
     "launch": true,
     "neighbourhood": true,
