@@ -24,7 +24,8 @@ namespace Simitone.Mods
 
     /// <summary>
     /// The one owner of every page (OPT-02): it alone knows what is open. All pages close when the lot or the screen goes
-    /// away, and a switched-off module takes its pages with it. When the last pausing page closes, the speed and mode from
+    /// away, a switched-off module takes its pages with it, and a pausing page closes the menus (pages that do not
+    /// pause). When the last pausing page closes, the speed and mode from
     /// before the first one opened come back (OPT-04).
     /// </summary>
     public class PageHost
@@ -46,6 +47,9 @@ namespace Simitone.Mods
         {
             if (IsOpen(page)) return;
             var pauses = page.PausesGame;
+            // a window takes the place of whatever menus were up
+            if (pauses)
+                foreach (var menu in _open.Where(o => !o.Page.PausesGame).ToList()) Close(menu.Page, false);
             if (pauses && !_open.Any(o => o.Page.PausesGame) && _game != null)
             {
                 _before = (_game.Speed, _game.Mode);

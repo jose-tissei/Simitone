@@ -85,6 +85,27 @@ public class PageHostTests
 
     [Fact]
     [Trait("Req", "OPT-02")]
+    public void AWindowClosesTheMenusAndAMenuDoesNotCloseTheWindow()
+    {
+        var host = Host();
+        Page menu = new Page { PausesGame = false }, window = new Page();
+        var pages = _module.Context.Pages;
+
+        pages.Open(menu);
+        pages.Open(window);
+        Assert.False(pages.IsOpen(menu));
+        Assert.Equal(1, menu.Detached);
+
+        pages.Open(menu);
+        Assert.True(pages.IsOpen(window));
+        pages.Close(menu);
+        pages.Close(window);
+        Assert.Equal(3, _game.Speed);
+        host.Stop();
+    }
+
+    [Fact]
+    [Trait("Req", "OPT-02")]
     public void ClosingEverythingForANewScreenRestoresNothing()
     {
         var host = Host();

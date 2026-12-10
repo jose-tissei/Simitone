@@ -81,9 +81,14 @@ try {
     Check 'the right button closes it' (Open-Count 0)
 
     Open-Pie
-    $null = Sim key f4; $null = Sim wait 5
+    $null = Sim key f2; $null = Sim wait 5
     Check 'leaving live mode closes it' (Open-Count 0)
     $null = Sim key f1; $null = Sim wait 3
+
+    Open-Pie
+    $null = Sim key f4; $null = Sim wait 5
+    Check 'opening Options closes it' ((Open-Count 0) -and (Sim until 5 'OptionsPage=1$' uiopen OptionsPage))
+    $null = Sim key esc; $null = Sim wait 3
 
     $before = Queue
     Open-Pie
