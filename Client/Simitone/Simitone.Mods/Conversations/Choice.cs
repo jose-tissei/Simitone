@@ -28,6 +28,13 @@ namespace Simitone.Mods.Conversations
                 Cancel = buttons.Length > 2 ? buttons[2] : buttons[buttons.Length - 1],
                 DialogID = 0xC0DE000000000000UL | (uint)frame.Caller.ObjectID,
             });
+            Block(frame);
+        }
+
+        /// <summary>Stops the clock and parks the thread until a dialog response arrives, whoever asks the question.</summary>
+        public static void Block(VMStackFrame frame)
+        {
+            var vm = frame.VM;
             frame.Thread.BlockingState = new VMDialogResult { Type = VMDialogType.YesNoCancel, HasDisplayed = true };
             if (!vm.TS1) return;
             vm.GlobalBlockingDialog = frame.Caller;

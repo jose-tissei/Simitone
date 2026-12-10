@@ -75,6 +75,27 @@ namespace Simitone.Client.UI.Controls
 
         public void Select(int cat)
         {
+            var command = Categories.Find(c => c.ID == cat)?.Command;
+            if (command != null)
+            {
+                // a tab that opens something of its own: the one showing stays
+                Close();
+                command();
+                return;
+            }
+            Rebuild(cat);
+            if (CategoryExpand > 0)
+            {
+                CategoryExpand = CategoryExpand;
+                Close();
+            }
+            OnCategorySelect?.Invoke(cat);
+            ActiveCategory = cat;
+        }
+
+        /// <summary>Makes the rail's buttons again, with <paramref name="cat"/> as the tab showing.</summary>
+        public void Rebuild(int cat)
+        {
             foreach (var item in CatSwitchButtons)
             {
                 Remove(item);
@@ -98,13 +119,6 @@ namespace Simitone.Client.UI.Controls
                     CatSwitchButtons.Add(btn);
                 }
             }
-            if (CategoryExpand > 0)
-            {
-                CategoryExpand = CategoryExpand;
-                Close();
-            }
-            OnCategorySelect?.Invoke(cat);
-            ActiveCategory = cat;
         }
 
         public void InitCategories(List<UICategory> cats)
@@ -138,6 +152,8 @@ namespace Simitone.Client.UI.Controls
     {
         public int ID;
         public string IconName;
+        /// <summary>When set, picking the tab runs this and the tab showing stays.</summary>
+        public System.Action Command;
     }
 
     public class UIVertGrad : UIElement

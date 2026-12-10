@@ -7,6 +7,7 @@ using FSO.SimAntics.Engine.Scopes;
 using FSO.SimAntics.Model;
 using FSO.SimAntics.Primitives;
 using Simitone.Conversations;
+using Simitone.Mods.Pages;
 
 namespace Simitone.Mods.Conversations
 {
@@ -121,7 +122,7 @@ namespace Simitone.Mods.Conversations
                 _pending.Remove(thread);
                 if (answer == null) return VMPrimitiveExitCode.GOTO_FALSE; // something else ended the wait
                 thread.BlockingState = null;
-                p.Tone = answer.Responded ? (Tone)Math.Min(2, (int)answer.ResponseCode) : Tone.Gentle;
+                p.Tone = answer.Responded && answer.ResponseCode != TalkSheetPage.NeverMind ? (Tone)Math.Min(2, (int)answer.ResponseCode) : Tone.Gentle;
             }
 
             Decide(frame, p);
@@ -171,13 +172,30 @@ namespace Simitone.Mods.Conversations
         private static Tone OwnTone(RawSim sim) =>
             sim.Playful > 650 ? Tone.Playful : sim.Outgoing > 650 && sim.Nice < 400 ? Tone.Bold : Tone.Gentle;
 
-        private static void Ask(VMStackFrame frame, Pending p) =>
+        private void Ask(VMStackFrame frame, Pending p)
+        {
+            var sheet = new TalkAsk
+            {
+                Vm = frame.VM,
+                Speaker = frame.Caller,
+                SpeakerName = p.Speaker.Name,
+                ListenerName = p.Listener.Name,
+                Prompt = Title(p.Key),
+                Lines = true,
+            };
+            for (var i = 0; i < 3; i++) sheet.Rows.Add(new TalkRow { Title = p.Lines[i], Why = Names.ToneLabels[i] });
+            if (_module.OpenTalkSheet(sheet))
+            {
+                Choice.Block(frame);
+                return;
+            }
             Choice.Show(frame, Title(p.Key),
                 "What do you say to " + p.Listener.Name + "?\n\n" +
                 Names.Label(Tone.Gentle) + ": \"" + p.Lines[0] + "\"\n" +
                 Names.Label(Tone.Playful) + ": \"" + p.Lines[1] + "\"\n" +
                 Names.Label(Tone.Bold) + ": \"" + p.Lines[2] + "\"",
                 new[] { Names.Label(Tone.Gentle), Names.Label(Tone.Playful), Names.Label(Tone.Bold) });
+        }
 
         private static string Title(string key) => key switch
         {

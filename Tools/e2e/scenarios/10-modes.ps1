@@ -1,4 +1,4 @@
-# Buy, build and options modes each open, and live mode comes back.
+# Buy and build modes and the Options window each open, and live mode comes back.
 param([Parameter(Mandatory)][string]$Out)
 # walls cut away around the pointer: every live picture is taken with it parked in the same place
 function Shot-Parked([string]$name) {
@@ -12,8 +12,8 @@ foreach ($m in @(@('buy', 'f2'), @('build', 'f3'), @('options', 'f4'))) {
     $null = Sim key $m[1]; $null = Sim wait 3
     $d = PixelDiff $live (Save-Shot (Join-Path $Out "$($m[0]).png"))
     if ($d -le 0.01) { throw "$($m[0]) mode did not open (screen changed $([math]::Round($d * 100, 2))%)" }
-    if ($m[0] -eq 'options') { $null = Sim key esc; $null = Sim wait 2 }
-    $null = Sim key f1; $null = Sim wait 3
+    # Options is a window over live mode: closing it is enough, and F1 on top would switch to the Sim picker
+    $null = Sim key $(if ($m[0] -eq 'options') { 'esc' } else { 'f1' }); $null = Sim wait 3
     $d = PixelDiff $live (Shot-Parked "after-$($m[0])")
     if ($d -gt 0.01) { throw "live mode did not come back after $($m[0]) (screen differs $([math]::Round($d * 100, 2))%)" }
 }

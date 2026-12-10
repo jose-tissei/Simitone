@@ -101,6 +101,17 @@ namespace Simitone.Client.UI.Panels
             new UICategory() { ID = 0, IconName = "cat_build_arch.png" },
         };
 
+        /// <summary>The ID of the tab added with AddLiveTab, or -1.</summary>
+        public int MemoryTab { get; private set; } = -1;
+
+        /// <summary>Adds a Live mode tab; it takes effect on the rail at once.</summary>
+        public void AddLiveTab(UICategory tab)
+        {
+            LiveCategories.Add(tab);
+            MemoryTab = tab.ID;
+            if (Mode == UIMainPanelMode.LIVE) Switcher.Rebuild(Switcher.ActiveCategory);
+        }
+
         public UIMainPanel(TS1GameScreen game) : base()
         {
             Game = game;

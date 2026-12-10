@@ -108,3 +108,9 @@ Neighborhood, Quit, pie menu style and day theme. 200 opens in `e2e/Options.ps1`
 - Testing by hand with simtool: run `autodialog off` after loading a lot, or the harness answers dialogs with the first button.
 - **T28 done.** The game starts the bundled or installed Laya server when a lot first runs (seen here: about 2.8 GB, gone when the
   game exits). Without it one log line and the game keeps its own outcomes. e2e runs point at a dead address instead.
+- **T25 done.** Sim Memory (a Live panel tab, or from the Talk sheet), the Talk sheet (replaces the engine dialog for
+  topics and lines) and the unread-news badge. Windows share `Pages/HtmlPage`. `e2e/Memory.ps1` (200 opens each; 20 in
+  `test.ps1`) and `scenarios/30-pages.ps1` in the soak. The pie Talk and a line choice were checked in the running game.
+  News is read from `conversations.gossip.json`; recording it comes with T29.
+- Two test fixes: `10-modes.ps1` pressed F1 after Options (since T24 that opens the Sim picker), and `test.ps1` now always
+  rebuilds simtool, so a new verb is never missing.

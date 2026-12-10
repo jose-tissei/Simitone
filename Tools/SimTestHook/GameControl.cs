@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "convo", "aa", "render", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -64,7 +64,7 @@ public static class GameControl
 
     static string Execute(string[] p)
     {
-        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss" || p[0] == "uiopen" || p[0] == "uiitems") ? null : GetVM();   // convo commands also work on the neighbourhood map
+        var vm = (p[0] == "state" || p[0] == "autodialog" || p[0] == "convo" || p[0] == "lotname" || p[0] == "families" || p[0] == "playhouse" || p[0] == "alerts" || p[0] == "dismiss" || p[0] == "uiopen" || p[0] == "uiitems" || p[0] == "uicall") ? null : GetVM();   // convo commands also work on the neighbourhood map
         switch (p[0])
         {
             case "sims": return Sims(vm);
@@ -82,6 +82,15 @@ public static class GameControl
                 var describe = element?.GetType().GetMethod("TestDescribe", Type.EmptyTypes);
                 if (describe == null) throw new Exception("no " + p[1] + " with TestDescribe on the screen");
                 return "ok " + (string)describe.Invoke(element, null);
+            }
+            case "uicall":
+            {
+                // uicall <type name> <method>: runs a parameterless test method of the first such element
+                var element = FindUI(FSO.Client.UI.Framework.UIScreen.Current, p[1]);
+                var method = element?.GetType().GetMethod(p[2], Type.EmptyTypes);
+                if (method == null) throw new Exception("no " + p[1] + "." + p[2] + " on the screen");
+                method.Invoke(element, null);
+                return "ok";
             }
             case "answer": return Answer(vm, byte.Parse(p[1]));
             case "locate":

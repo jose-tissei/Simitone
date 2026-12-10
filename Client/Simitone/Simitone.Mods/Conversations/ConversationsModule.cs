@@ -6,8 +6,12 @@ using System.Threading.Tasks;
 using FSO.Client;
 using FSO.Client.UI.Framework;
 using FSO.SimAntics;
+using FSO.SimAntics.Model;
+using Simitone.Client.UI.Controls;
+using Simitone.Client.UI.Panels;
 using Simitone.Client.UI.Screens;
 using Simitone.Conversations;
+using Simitone.Mods.Pages;
 
 namespace Simitone.Mods.Conversations
 {
@@ -38,6 +42,11 @@ namespace Simitone.Mods.Conversations
         private readonly ILayaServer _server;
         private Task<string> _connecting;
         private bool _toldAboutLaya;
+        private readonly ModSettings _settings;
+        private readonly Dictionary<int, int> _newsSeen = new Dictionary<int, int>(); // neighbour number -> stories shown
+        private SimMemoryPage _memoryPage;
+        private TalkSheetPage _talkSheet;
+        private GossipBook _news = new GossipBook();
 
         // UIScreen.Current throws when there is no interface at all (headless)
         private static UIScreen Screen => GameFacade.Screens?.CurrentUIScreen;
@@ -58,9 +67,11 @@ namespace Simitone.Mods.Conversations
         public string Id => "conversations";
 
         /// <param name="folder">Where the settings and what Sims remember are kept; null keeps nothing.</param>
+        /// <param name="settings">The look of the pages; null is the night theme.</param>
         /// <param name="server">Started when a lot first runs; null leaves <paramref name="laya"/> as it was given.</param>
-        public ConversationsModule(string folder = null, LayaClient laya = null, ILayaServer server = null)
+        public ConversationsModule(string folder = null, LayaClient laya = null, ILayaServer server = null, ModSettings settings = null)
         {
+            _settings = settings;
             _folder = folder;
             _server = server;
             Laya = laya ?? new LayaClient(new HttpLayaTransport()) { TimeoutMs = 3000 };
@@ -89,6 +100,9 @@ namespace Simitone.Mods.Conversations
             Memory = _folder == null ? new SocialMemory() : SocialMemory.Load(MemoryPath);
             _enabled = _folder == null || !File.Exists(ProfilePath) || File.ReadAllText(ProfilePath).Trim().ToLowerInvariant() != "off";
 
+            if (_folder != null) _news = GossipBook.Load(Path.Combine(_folder, "conversations.gossip.json"));
+            context.Hooks.MainPanelCreated(AddToPanel);
+
             var outcome = new OutcomeStep(this);
             var talk = new TalkStep(this);
             context.Hooks.ContextReady(lot => outcome.Install(lot, talk));
@@ -101,9 +115,71 @@ namespace Simitone.Mods.Conversations
             });
         }
 
+        internal string Theme => _settings?.DayTheme == true ? "day" : "night";
+
+        public bool MemoryOpen => _memoryPage != null && Context.Pages.IsOpen(_memoryPage);
+
+        /// <summary>The Sim Memory window; over the Talk sheet it does not pause (the game is already waiting).</summary>
+        public void OpenMemory(bool overSheet = false)
+        {
+            _memoryPage ??= new SimMemoryPage(Context, this);
+            if (!_memoryPage.CanShow || MemoryOpen) return;
+            _memoryPage.OverSheet = overSheet;
+            Context.Pages.Open(_memoryPage);
+        }
+
+        // the sheet in place of the engine's dialog; false when it cannot be shown (no screen, as in the tests, or no page)
+        internal bool OpenTalkSheet(TalkAsk ask)
+        {
+            if (Screen is not TS1GameScreen) return false;
+            _talkSheet ??= new TalkSheetPage(Context, this);
+            if (!_talkSheet.CanShow) return false;
+            if (MemoryOpen) Context.Pages.Close(_memoryPage);
+            _talkSheet.Show(ask);
+            Context.Pages.Open(_talkSheet);
+            return Context.Pages.IsOpen(_talkSheet);
+        }
+
+        private void AddToPanel(UIMainPanel panel)
+        {
+            panel.AddLiveTab(new UICategory { ID = 5, IconName = "live_memory.png", Command = () => Context.Run(() => OpenMemory()) });
+            panel.Add(new TabBadge(Context, panel, Unread, () => OpenMemory(), SampleSheet));
+        }
+
+        private void SampleSheet()
+        {
+            if (Screen is not TS1GameScreen screen || screen.LotControl?.ActiveEntity is not VMAvatar sim) return;
+            var vm = screen.vm;
+            vm.GlobalBlockingDialog = sim;
+            vm.LastSpeedMultiplier = vm.SpeedMultiplier;
+            vm.SpeedMultiplier = -2;
+            var ask = new TalkAsk { Vm = vm, Speaker = sim, SpeakerName = sim.Name, ListenerName = "Betty", Prompt = "What should " + sim.Name + " talk about?" };
+            foreach (var title in new[] { "Cooking", "The weather", "Old films" }) ask.Rows.Add(new TalkRow { Title = title, Why = "New topic" });
+            OpenTalkSheet(ask);
+        }
+
+        internal List<NewsEntry> NewsOf(int neighbour)
+        {
+            var clock = (Screen as TS1GameScreen)?.vm?.Context.Clock;
+            if (neighbour <= 0 || clock == null) return new List<NewsEntry>();
+            return GossipView.NewsOf(_news, neighbour, Math.Max(0, clock.Year * 360 + (clock.Month - 1) * 30 + clock.DayOfMonth));
+        }
+
+        internal void MarkNewsSeen(int neighbour, int total) => _newsSeen[neighbour] = total;
+
+        // news of the Sim being played that the News tab has not shown yet
+        private int Unread()
+        {
+            var active = (Screen as TS1GameScreen)?.LotControl?.ActiveEntity as VMAvatar;
+            var neighbour = active?.GetPersonData(VMPersonDataVariable.NeighborId) ?? 0;
+            return TabBadgeLogic.Unread(NewsOf(neighbour).Count, _newsSeen.GetValueOrDefault(neighbour));
+        }
+
         public void Stop()
         {
             _balloons = null;
+            _memoryPage = null;
+            _talkSheet = null;
             _server?.Dispose();
         }
 

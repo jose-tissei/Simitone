@@ -7,6 +7,7 @@ using FSO.SimAntics;
 using FSO.SimAntics.Engine;
 using FSO.SimAntics.Primitives;
 using Simitone.Conversations;
+using Simitone.Mods.Pages;
 
 namespace Simitone.Mods.Conversations
 {
@@ -92,8 +93,10 @@ namespace Simitone.Mods.Conversations
             {
                 if (_module.AutoTone >= 0) return Finish(frame, p, subjects[Math.Min(subjects.Count - 1, _module.AutoTone)]);
                 if (!p.PlayerControlled) return Finish(frame, p, Favourite(p, subjects));
-                Choice.Show(frame, "Talk", "What should " + p.SpeakerProfile.Name + " talk to " + p.ListenerProfile.Name + " about?",
-                    subjects.Select(s => s.Title).ToArray());
+                if (_module.OpenTalkSheet(SheetFor(frame, p, subjects))) Choice.Block(frame);
+                else
+                    Choice.Show(frame, "Talk", "What should " + p.SpeakerProfile.Name + " talk to " + p.ListenerProfile.Name + " about?",
+                        subjects.Select(s => s.Title).ToArray());
                 p.Asked = true;
                 return VMPrimitiveExitCode.CONTINUE_NEXT_TICK;
             }
@@ -106,7 +109,42 @@ namespace Simitone.Mods.Conversations
             }
             if (!answer.Responded && answer.WaitTime <= answer.Timeout) return VMPrimitiveExitCode.CONTINUE_NEXT_TICK;
             thread.BlockingState = null;
-            return Finish(frame, p, subjects[answer.Responded ? Math.Min(subjects.Count - 1, (int)answer.ResponseCode) : 0]);
+            if (answer.Responded && answer.ResponseCode == TalkSheetPage.NeverMind)
+            {
+                _pending.Remove(thread);
+                return VMPrimitiveExitCode.RETURN_FALSE; // the routine fails: the Sim does not start the chat
+            }
+            Tone? tone = null;
+            string words = null;
+            if (answer.Responded && !string.IsNullOrEmpty(answer.ResponseText)) // the sheet's reply; the engine dialog has none
+            {
+                TalkSheetPageData.DecodeReply(answer.ResponseText, out var toneKey, out words);
+                tone = (Tone)TalkSheetPageData.ToneIndex(toneKey);
+            }
+            return Finish(frame, p, subjects[answer.Responded ? Math.Min(subjects.Count - 1, (int)answer.ResponseCode) : 0], tone, words);
+        }
+
+        // the sheet's rows: the offered subjects with why each is on offer, and the tone that worked before or the Sim's own
+        private TalkAsk SheetFor(VMStackFrame frame, Pending p, List<AiSubject> subjects)
+        {
+            var know = Math.Max(0.4, Math.Min(1.0, (p.Speaker.LtrToTarget + 20) / 120.0));
+            var adjust = new[] { Tone.Gentle, Tone.Playful, Tone.Bold }.Select(t => _module.Memory.ToneAdjustment(p.Speaker, p.Listener, t)).ToArray();
+            var ask = new TalkAsk
+            {
+                Vm = frame.VM,
+                Speaker = frame.Caller,
+                SpeakerName = p.SpeakerProfile.Name,
+                ListenerName = p.ListenerProfile.Name,
+                Prompt = "What should " + p.SpeakerProfile.Name + " talk about?",
+                Tone = TalkSheetPageData.BestTone(adjust) ?? (p.Speaker.Playful > 650 ? "playful" : p.Speaker.Outgoing > 650 && p.Speaker.Nice < 400 ? "bold" : "gentle"),
+                ToneAdj = adjust,
+            };
+            foreach (var s in subjects)
+            {
+                var knows = know >= 0.55 || _module.Memory.HasLearnedInterest(p.Speaker, p.Listener, s.Interest);
+                ask.Rows.Add(new TalkRow { Title = s.Title, Why = TalkSheetPageData.Why(p.ListenerProfile.Name, knows, TopicLogic.Liking(p.Listener.Interests[s.Interest])) });
+            }
+            return ask;
         }
 
         private Pending Begin(VMStackFrame frame)
@@ -147,7 +185,7 @@ namespace Simitone.Mods.Conversations
         }
 
         // writes the subject, remembers it and shows the lines; the routine's job (choosing a topic) is then done
-        private VMPrimitiveExitCode Finish(VMStackFrame frame, Pending p, AiSubject subject)
+        private VMPrimitiveExitCode Finish(VMStackFrame frame, Pending p, AiSubject subject, Tone? chosen = null, string words = null)
         {
             _pending.Remove(frame.Thread);
             var social = frame.StackObject;
@@ -158,7 +196,7 @@ namespace Simitone.Mods.Conversations
             var quality = liking == 2 ? 3 : liking == 1 ? 2 : 1;
             if (subject.Skill != SkillKind.None && p.Listener.SkillValue(subject.Skill) >= 400 && p.Speaker.SkillValue(subject.Skill) >= 300)
                 quality = Math.Min(3, quality + 1);
-            var tone = p.Speaker.Playful > 650 ? Tone.Playful : p.Speaker.Outgoing > 650 && p.Speaker.Nice < 400 ? Tone.Bold : subject.ToneHint;
+            var tone = chosen ?? (p.Speaker.Playful > 650 ? Tone.Playful : p.Speaker.Outgoing > 650 && p.Speaker.Nice < 400 ? Tone.Bold : subject.ToneHint);
 
             string Fill(string line) => DialogueBank.Fill(line, p.SpeakerProfile.Name, p.ListenerProfile.Name, p.ListenerProfile.JobTitle, subject.Title);
             var decision = new ConvoDecision
@@ -167,7 +205,8 @@ namespace Simitone.Mods.Conversations
                 Tone = tone,
                 GameOutcome = quality,
                 Outcome = quality,
-                Line = Fill(_module.Bank.SpeakerLine("talk", tone, _random)),
+                // the player's own words are what the Sim says
+                Line = string.IsNullOrEmpty(words) ? Fill(_module.Bank.SpeakerLine("talk", tone, _random)) : words,
                 Reply = Fill(_module.Bank.ReplyLine("talk", quality, temperament, _random)),
             };
             _module.Memory.Record(p.Speaker, p.Listener, "talk", tone, subject.Id, quality, subject.Interest, subject.Skill, subject.Title, temperament);

@@ -27,11 +27,14 @@ function Test-Project([string]$project) {
     Write-Host ($(if ($summary) { $summary } else { "$project : exit $code" }))
     return $code -eq 0
 }
+# always: an older simtool does not know the newer verbs
+function Build-SimTool {
+    & dotnet build Tools/SimTool -c Release -o Tools/SimTool/out --nologo -v q | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host 'simtool did not build' -ForegroundColor Red; return $false }
+    return $true
+}
 function E2E {
-    if (-not (Test-Path 'Tools\SimTool\out\simtool.exe')) {
-        & dotnet build Tools/SimTool -c Release -o Tools/SimTool/out --nologo -v q | Out-Null
-        if ($LASTEXITCODE -ne 0) { Write-Host 'simtool did not build' -ForegroundColor Red; return $false }
-    }
+    if (-not (Build-SimTool)) { return $false }
     & pwsh -NoProfile -File Tools/e2e/TestHook.ps1 | Out-Host
     if ($LASTEXITCODE -eq 2) { Skip 'the test-input check could not run' }
     if ($LASTEXITCODE -ne 0) { return $false }
@@ -44,6 +47,8 @@ function E2E {
     & pwsh -NoProfile -File Tools/e2e/Pie.ps1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
     & pwsh -NoProfile -File Tools/e2e/Options.ps1 -Times 20 | Out-Host
+    if ($LASTEXITCODE -ne 0) { return $false }
+    & pwsh -NoProfile -File Tools/e2e/Memory.ps1 -Times 20 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
     # -Command: the game argument starts with a dash, which -File would read as a parameter name
     $shots = Join-Path ([IO.Path]::GetTempPath()) 'simitone-e2e-tour'
@@ -66,9 +71,10 @@ switch ($Level) {
     'e2e' { Need-Game; $ok = E2E }
     'soak' {
         Need-Game
-        if (-not (Test-Path 'Tools\SimTool\out\simtool.exe')) { & dotnet build Tools/SimTool -c Release -o Tools/SimTool/out --nologo -v q | Out-Null }
-        & pwsh -NoProfile -File Tools/e2e/Soak.ps1 -Minutes $Minutes | Out-Host
-        $ok = $LASTEXITCODE -eq 0
+        if (Build-SimTool) {
+            & pwsh -NoProfile -File Tools/e2e/Soak.ps1 -Minutes $Minutes | Out-Host
+            $ok = $LASTEXITCODE -eq 0
+        } else { $ok = $false }
     }
 }
 if ($ok) { Write-Host "PASSED ($Level)" -ForegroundColor Green; exit 0 }
