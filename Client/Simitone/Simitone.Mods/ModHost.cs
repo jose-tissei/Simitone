@@ -13,15 +13,18 @@ namespace Simitone.Mods
         private readonly List<IModule> _modules = new List<IModule>();
         private readonly List<IModule> _running = new List<IModule>();
         private readonly Action<string> _log;
+        private readonly Action<string> _notify;
         private bool _started;
 
         public ModsConfig Config { get; }
         public IEnumerable<string> Running => _running.Select(m => m.Id);
 
-        public ModHost(ModsConfig config, Action<string> log)
+        /// <param name="notify">Shows a message to the player.</param>
+        public ModHost(ModsConfig config, Action<string> log, Action<string> notify = null)
         {
             Config = config;
             _log = log;
+            _notify = notify ?? (_ => { });
         }
 
         public void Log(string message) => _log(message);
@@ -44,14 +47,50 @@ namespace Simitone.Mods
                 var enabled = Config.IsEnabled(module.Id);
                 Log($"module {module.Id}: {(enabled ? "on" : "off")}");
                 if (!enabled) continue;
-                module.Start(new ModContext(this, module));
                 _running.Add(module);
+                Dispatch(module, () => module.Start(new ModContext(this, module)));
             }
         }
 
+        /// <summary>
+        /// Every call into a module goes through here (HOST-03). If it throws, that module is switched off, the stack is
+        /// logged and the player is told; the game and the other modules carry on.
+        /// </summary>
+        /// <returns>true when the action ran to the end; false when it threw or the module is not running.</returns>
+        public bool Dispatch(IModule module, Action action)
+        {
+            if (!_running.Contains(module)) return false;
+            var error = Attempt(action);
+            if (error == null) return true;
+            Fault(module, error);
+            return false;
+        }
+
+        private void Fault(IModule module, Exception error)
+        {
+            // false: it already faulted further down the same call
+            if (!_running.Remove(module)) return;
+            Log($"ModHost fault: module {module.Id} turned off: {error}");
+            var stopError = Attempt(module.Stop);
+            if (stopError != null) Log($"module {module.Id} also failed to stop: {stopError}");
+            var noticeError = Attempt(() => _notify($"The {module.Id} mod was turned off after an error. Details are in mods.log."));
+            if (noticeError != null) Log($"could not show the notice: {noticeError}");
+        }
+
+        // the one try/catch for module code; Caught keeps the exception for the caller to report
+        private static Exception Attempt(Action action)
+        {
+            Exception error = null;
+            try { action(); }
+            catch (Exception e) { ModHost.Caught(e, out error); }
+            return error;
+        }
+
+        private static void Caught(Exception e, out Exception error) => error = e;
+
         public void Stop()
         {
-            for (var i = _running.Count - 1; i >= 0; i--) _running[i].Stop();
+            foreach (var module in _running.AsEnumerable().Reverse().ToList()) Dispatch(module, module.Stop);
             _running.Clear();
         }
     }

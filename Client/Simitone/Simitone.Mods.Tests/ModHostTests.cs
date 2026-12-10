@@ -83,6 +83,57 @@ public class ModHostTests
         Assert.Throws<InvalidOperationException>(() => host.Register(new Probe("late", _calls)));
     }
 
+    private class Failing : IModule
+    {
+        public bool Stopped;
+        public bool FailOnStart, FailOnStop;
+        public string Id => "bad";
+        public void Start(ModContext context) { if (FailOnStart) throw new InvalidOperationException("boom"); }
+        public void Stop() { Stopped = true; if (FailOnStop) throw new InvalidOperationException("stop boom"); }
+    }
+
+    [Theory]
+    [Trait("Req", "HOST-03")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AThrowingModuleIsTurnedOffAndTheOthersCarryOn(bool failOnStop)
+    {
+        var notices = new List<string>();
+        var bad = new Failing { FailOnStop = failOnStop };
+        var good = new Probe("good", _calls);
+        var host = new ModHost(new ModsConfig(), _log.Add, notices.Add);
+        host.Register(bad);
+        host.Register(good);
+        host.Start();
+
+        var after = 0;
+        Assert.False(host.Dispatch(bad, () => throw new InvalidOperationException("boom")));
+        Assert.False(host.Dispatch(bad, () => after++));
+        Assert.True(host.Dispatch(good, () => after++));
+
+        Assert.Equal(1, after);
+        Assert.True(bad.Stopped);
+        Assert.Equal(new[] { "good" }, host.Running);
+        var fault = Assert.Single(_log, l => l.StartsWith("ModHost fault"));
+        Assert.Contains("module bad", fault);
+        Assert.Contains("boom", fault);
+        Assert.Contains("AThrowingModule", fault); // the stack
+        Assert.Contains("bad", Assert.Single(notices));
+    }
+
+    [Fact]
+    [Trait("Req", "HOST-03")]
+    public void AFailureAtStartDoesNotStopTheRestFromStarting()
+    {
+        var host = new ModHost(new ModsConfig(), _log.Add, _ => throw new InvalidOperationException("no screen"));
+        host.Register(new Failing { FailOnStart = true });
+        host.Register(new Probe("good", _calls));
+        host.Start();
+
+        Assert.Equal(new[] { "good" }, host.Running);
+        Assert.Contains(_log, l => l.StartsWith("could not show the notice"));
+    }
+
     [Fact]
     public void LogLinesAreAppended()
     {
