@@ -42,7 +42,7 @@ function E2E {
 switch ($Level) {
     'quick' {
         $ok = $true
-        foreach ($p in 'Client/Simitone/Simitone.Tests', 'Tools/Build.Tests', 'Tools/SpriteCards.Tests', 'Tools/Conversations.Tests') { if (-not (Test-Project $p)) { $ok = $false } }
+        foreach ($p in 'Client/Simitone/Simitone.Tests', 'Client/Simitone/Simitone.Mods.Tests', 'Tools/Build.Tests', 'Tools/SpriteCards.Tests', 'Tools/Conversations.Tests') { if (-not (Test-Project $p)) { $ok = $false } }
     }
     'vm' { Need-Game; $ok = Test-Project 'Client/Simitone/Simitone.VmTests' }
     'e2e' { Need-Game; $ok = E2E }
