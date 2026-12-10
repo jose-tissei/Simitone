@@ -11,4 +11,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Simitone.Mods\Simitone.Mods.csproj" />
+  </ItemGroup>
 </Project>

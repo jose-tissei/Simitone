@@ -132,6 +132,7 @@ namespace Simitone.Windows
                 FSOEnvironment.GFXContentDir = "Content/" + (useDX ? "DX/" : "OGL/");
                 FSOEnvironment.UserDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Simitone/").Replace('\\', '/');
                 Directory.CreateDirectory(FSOEnvironment.UserDir);
+                StartMods();
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;
                 FSOEnvironment.GameThread = Thread.CurrentThread;
@@ -157,6 +158,18 @@ namespace Simitone.Windows
                 var start = new GameStartProxy();
                 start.Start(useDX);
             }
+        }
+
+        /// <summary>
+        /// Starts the feature modules. Own method for the same reason as StartTestHook: modules reference game types.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void StartMods()
+        {
+            var config = Simitone.Mods.ModsConfig.Load(Path.Combine(FSOEnvironment.UserDir, "mods.ini"));
+            var log = new Simitone.Mods.ModLog(Path.Combine(FSOEnvironment.UserDir, "mods.log"));
+            // feature modules are registered here, in the order they run
+            new Simitone.Mods.ModHost(config, log.Write).Start();
         }
 
         /// <summary>
