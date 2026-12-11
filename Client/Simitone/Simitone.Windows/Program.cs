@@ -54,6 +54,7 @@ namespace Simitone.Windows
             bool jit = false;
             bool testHook = false;
             bool testFault = false, testProbe = false, testPage = false;
+            string testWeather = null;
             bool foreground = false, background = false;
             #region User resolution parmeters
 
@@ -68,6 +69,7 @@ namespace Simitone.Windows
                     {
                         GlobalSettings.Default.LanguageCode = byte.Parse(cmd.Substring(4));
                     }
+                    else if (cmd.StartsWith("weather")) testWeather = cmd.Substring(7); // with -testhook: this weather, e.g. -weatherrain
                     else if (cmd.StartsWith("hz")) GlobalSettings.Default.TargetRefreshRate = int.Parse(cmd.Substring(2));
                     else
                     {
@@ -142,7 +144,7 @@ namespace Simitone.Windows
                 FSOEnvironment.GFXContentDir = "Content/" + (useDX ? "DX/" : "OGL/");
                 FSOEnvironment.UserDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Simitone/").Replace('\\', '/');
                 Directory.CreateDirectory(FSOEnvironment.UserDir);
-                StartMods(testHook && testFault, testHook && testProbe, testHook && testPage);
+                StartMods(testHook && testFault, testHook && testProbe, testHook && testPage, testHook ? testWeather : null);
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;
                 FSOEnvironment.GameThread = Thread.CurrentThread;
@@ -174,7 +176,7 @@ namespace Simitone.Windows
         /// Starts the feature modules. Own method for the same reason as StartTestHook: modules reference game types.
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static void StartMods(bool testFault, bool testProbe, bool testPage)
+        private static void StartMods(bool testFault, bool testProbe, bool testPage, string testWeather)
         {
             var config = Simitone.Mods.ModsConfig.Load(Path.Combine(FSOEnvironment.UserDir, "mods.ini"));
             var log = new Simitone.Mods.ModLog(Path.Combine(FSOEnvironment.UserDir, "mods.log"));
@@ -192,6 +194,9 @@ namespace Simitone.Windows
             host.Register(switchOff);
             var seasons = new Simitone.Mods.Seasons.SeasonsModule(settings, FSOEnvironment.UserDir);
             host.Register(seasons);
+            var weather = new Simitone.Mods.Sky.WeatherModule(settings, seasons);
+            if (testWeather != null) weather.Force = System.Enum.Parse<Simitone.Mods.Seasons.Weather>(testWeather, true);
+            host.Register(weather);
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }

@@ -15,6 +15,7 @@ namespace Simitone.Mods
         private bool _switchOff;
         private bool _seasons;
         private bool _weekendsOff;
+        private bool _showWeather;
         private int _seasonDays;
 
         public ModSettings(string folder = null)
@@ -25,6 +26,7 @@ namespace Simitone.Mods
             _switchOff = Read("switchoff") != "off";
             _seasons = Read("seasons") != "off";
             _weekendsOff = Read("seasons.weekends") != "off";
+            _showWeather = Read("seasons.weather") != "off";
             _seasonDays = int.TryParse(Read("seasons.days"), out var days) && Array.IndexOf(new[] { 7, 14, 28 }, days) >= 0 ? days : 7;
         }
 
@@ -60,6 +62,13 @@ namespace Simitone.Mods
         {
             get => _weekendsOff;
             set { _weekendsOff = value; Write("seasons.weekends", value ? "on" : "off"); }
+        }
+
+        /// <summary>Rain, snow, fog and lightning are drawn over the lot.</summary>
+        public bool ShowWeather
+        {
+            get => _showWeather;
+            set { _showWeather = value; Write("seasons.weather", value ? "on" : "off"); }
         }
 
         /// <summary>Game days in a season: 7, 14 or 28.</summary>

@@ -55,3 +55,14 @@ Later phases get their requirement IDs when they are designed.
 Seven-day seasons by default, 14 or 28 optional. Mon–Sun week, weekends off for school and work. Forecast panel: today's
 weekday, season, temperature, weather; tomorrow in four parts. Weather: rain, thunderstorms, hail, snow, blizzards, fog.
 Snow melts as it warms. Winter outfits below freezing. Weather station is a reward at 10 Logic + 10 Mechanical.
+
+## Phase 2 requirements (the weather over the lot)
+
+| ID | Requirement |
+|---|---|
+| SEAS-09 | The weather of the forecast SHALL be drawn over the lot, above the world and below the panels, taking no clicks: rain falls fast and leans with the wind, hail faster, snow drifts, fog thickens towards the ground, a storm flashes, and the day darkens; a change of weather SHALL fade. A switch on the Options page ("Show weather") and `weather=off` in mods.ini turn it off. |
+
+Built in `Simitone.Mods/Sky`: `WeatherSim` (pure: what falls, how dark and foggy, when it flashes), `WeatherLayer` (the
+drawing, a screen element put before the panels on entering a lot) and `WeatherModule`. `-testhook -weather<kind>`
+(for example `-weatherrain`) forces a weather, so e2e can look at each. Not yet: snow lying on the ground, wet Sims
+(phase 3), sound.

@@ -50,6 +50,8 @@ function E2E {
     if ($LASTEXITCODE -ne 0) { return $false }
     & pwsh -NoProfile -File Tools/e2e/Memory.ps1 -Times 20 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
+    & pwsh -NoProfile -File Tools/e2e/Weather.ps1 -Kinds clear,rain,snow | Out-Host
+    if ($LASTEXITCODE -ne 0) { return $false }
     & pwsh -NoProfile -File Tools/e2e/Install.ps1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $false }
     # -Command: the game argument starts with a dash, which -File would read as a parameter name

@@ -50,9 +50,9 @@ namespace Simitone.Mods.Pages
             var laya = ai ? _conversations.LayaState : "off";
             var data = AiSettingsPageData.Build(convo, gossip, !_settings.FullMenu, _settings.DayTheme, laya, hasAi: ai,
                 switchOff: _switchOff?.Running == true ? _settings.SwitchOff : (bool?)null,
-                seasons: _seasons?.Running == true ? _settings.Seasons : (bool?)null, seasonDays: _settings.SeasonDays, seasonText: SeasonText(), weekendsOff: _settings.WeekendsOff);
+                seasons: _seasons?.Running == true ? _settings.Seasons : (bool?)null, seasonDays: _settings.SeasonDays, seasonText: SeasonText(), weekendsOff: _settings.WeekendsOff, showWeather: _settings.ShowWeather);
             Surface.Theme = _settings.DayTheme ? "day" : "night";
-            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai + _settings.SwitchOff + _settings.Seasons + _settings.SeasonDays + _settings.WeekendsOff + SeasonText());
+            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai + _settings.SwitchOff + _settings.Seasons + _settings.SeasonDays + _settings.WeekendsOff + _settings.ShowWeather + SeasonText());
             Surface.Invalidate();
         }
 
@@ -70,6 +70,7 @@ namespace Simitone.Mods.Pages
                 case "menu": _settings.FullMenu = !_settings.FullMenu; Refresh(); break;
                 case "switchoff": _settings.SwitchOff = !_settings.SwitchOff; Refresh(); break;
                 case "seasons": _settings.Seasons = !_settings.Seasons; Refresh(); break;
+                case "weather": _settings.ShowWeather = !_settings.ShowWeather; Refresh(); break;
                 case "weekends": _settings.WeekendsOff = !_settings.WeekendsOff; Refresh(); break;
                 case "seasondays": _settings.SeasonDays = _settings.SeasonDays == 7 ? 14 : _settings.SeasonDays == 14 ? 28 : 7; Refresh(); break;
                 case "theme": _settings.DayTheme = !_settings.DayTheme; Refresh(); break;
