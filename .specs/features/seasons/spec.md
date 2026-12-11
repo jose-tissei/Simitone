@@ -48,6 +48,14 @@ How: the street portal object ("Portal - Car", GUID 865A6812) sends both from it
 `lower all kids grades` (4117), `set car type` (4107) and `Create Car` (4106). Not done: Sims on a night shift that spans
 the weekend boundary are treated by the clock like anyone else.
 
+## Phase 3 requirements (effects on Sims)
+
+| ID | Requirement |
+|---|---|
+| SEAS-10 | WHEN a Sim is outdoors in rain, storm, hail, snow, blizzard or fog THEN they SHALL get wet; indoors they dry. A soaked Sim (and one outdoors in freezing air, and an ill one) SHALL lose comfort; soaked to the skin below 12 °C they SHALL fall ill for a while and lose energy. Only motives change. A switch ("Weather affects Sims", `seasons.effects`) turns it off. |
+
+Not yet: shelter seeking, winter outfits, puddles (need art or new interactions).
+
 Later phases get their requirement IDs when they are designed.
 
 ## Reference notes (Four Seasons beta 2, from its README)

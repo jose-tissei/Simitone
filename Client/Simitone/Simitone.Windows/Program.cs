@@ -197,6 +197,7 @@ namespace Simitone.Windows
             var weather = new Simitone.Mods.Sky.WeatherModule(settings, seasons);
             if (testWeather != null) weather.Force = System.Enum.Parse<Simitone.Mods.Seasons.Weather>(testWeather, true);
             host.Register(weather);
+            host.Register(new Simitone.Mods.Sky.ExposureModule(settings, weather, seasons));
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }

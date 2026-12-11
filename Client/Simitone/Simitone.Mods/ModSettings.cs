@@ -16,6 +16,7 @@ namespace Simitone.Mods
         private bool _seasons;
         private bool _weekendsOff;
         private bool _showWeather;
+        private bool _weatherEffects;
         private int _seasonDays;
 
         public ModSettings(string folder = null)
@@ -27,6 +28,7 @@ namespace Simitone.Mods
             _seasons = Read("seasons") != "off";
             _weekendsOff = Read("seasons.weekends") != "off";
             _showWeather = Read("seasons.weather") != "off";
+            _weatherEffects = Read("seasons.effects") != "off";
             _seasonDays = int.TryParse(Read("seasons.days"), out var days) && Array.IndexOf(new[] { 7, 14, 28 }, days) >= 0 ? days : 7;
         }
 
@@ -69,6 +71,13 @@ namespace Simitone.Mods
         {
             get => _showWeather;
             set { _showWeather = value; Write("seasons.weather", value ? "on" : "off"); }
+        }
+
+        /// <summary>Sims get wet, cold and ill outdoors in bad weather.</summary>
+        public bool WeatherEffects
+        {
+            get => _weatherEffects;
+            set { _weatherEffects = value; Write("seasons.effects", value ? "on" : "off"); }
         }
 
         /// <summary>Game days in a season: 7, 14 or 28.</summary>
