@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using FSO.Client.UI.Framework;
 using Simitone.Client.UI.Screens;
 using Simitone.Conversations;
@@ -50,9 +51,9 @@ namespace Simitone.Mods.Pages
             var laya = ai ? _conversations.LayaState : "off";
             var data = AiSettingsPageData.Build(convo, gossip, !_settings.FullMenu, _settings.DayTheme, laya, hasAi: ai,
                 switchOff: _switchOff?.Running == true ? _settings.SwitchOff : (bool?)null,
-                seasons: _seasons?.Running == true ? _settings.Seasons : (bool?)null, seasonDays: _settings.SeasonDays, seasonText: SeasonText(), weekendsOff: _settings.WeekendsOff, showWeather: _settings.ShowWeather, weatherEffects: _settings.WeatherEffects);
+                seasons: _seasons?.Running == true ? _settings.Seasons : (bool?)null, seasonDays: _settings.SeasonDays, seasonText: SeasonText(), weekendsOff: _settings.WeekendsOff, showWeather: _settings.ShowWeather, weatherEffects: _settings.WeatherEffects, forecastToday: ForecastText(0), forecastTomorrow: ForecastText(1));
             Surface.Theme = _settings.DayTheme ? "day" : "night";
-            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai + _settings.SwitchOff + _settings.Seasons + _settings.SeasonDays + _settings.WeekendsOff + _settings.ShowWeather + _settings.WeatherEffects + SeasonText());
+            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai + _settings.SwitchOff + _settings.Seasons + _settings.SeasonDays + _settings.WeekendsOff + _settings.ShowWeather + _settings.WeatherEffects + SeasonText() + ForecastText(0) + ForecastText(1));
             Surface.Invalidate();
         }
 
@@ -80,6 +81,15 @@ namespace Simitone.Mods.Pages
                 case "hood": HandOver(screen => screen.ReturnToNeighbourhood()); break;
                 case "quit": HandOver(screen => screen.CloseAttempt()); break;
             }
+        }
+
+        // e.g. "Today: night Fog 8°, morning Rain 12°, afternoon Cloudy 15°, evening Clear 11°"
+        private string ForecastText(int daysAhead)
+        {
+            if (_seasons?.Today == null || !_settings.Seasons) return "";
+            var parts = new[] { DayPart.Night, DayPart.Morning, DayPart.Afternoon, DayPart.Evening };
+            return (daysAhead == 0 ? "Today: " : "Tomorrow: ") + string.Join(", ", parts.Select(p =>
+                _seasons.Forecast(daysAhead, p) is Conditions c ? $"{p.ToString().ToLowerInvariant()} {c.Weather} {c.Celsius}°" : ""));
         }
 
         // e.g. "Monday, Spring day 3: Rain, 12 °C"

@@ -1,6 +1,6 @@
 <html>
 <body>
-<div class="dlg" style="width: 960px; height: <!--#if hasAi-->800px<!--#else-->560px<!--/if-->;">
+<div class="dlg" style="width: 960px; height: <!--#if hasAi-->890px<!--#else-->560px<!--/if-->;">
   <div class="head">
     <span class="ic s32 i-gear"></span><span>Options</span>
     <span class="spacer"></span>
@@ -74,7 +74,7 @@
       <!--/if-->
       <!--#if hasSeasons-->
       <div class="orow" data-action="toggle-seasons">
-        <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Seasons</span><span class="sub">{{seasonText}}</span></div>
+        <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Seasons</span><span class="sub">{{seasonText}}</span><!--#if seasons--><span class="sub">{{forecastToday}}</span><span class="sub">{{forecastTomorrow}}</span><!--/if--></div>
         <!--#if seasons--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
       </div>
       <!--#if seasons-->

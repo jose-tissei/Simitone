@@ -74,3 +74,11 @@ Built in `Simitone.Mods/Sky`: `WeatherSim` (pure: what falls, how dark and foggy
 drawing, a screen element put before the panels on entering a lot) and `WeatherModule`. `-testhook -weather<kind>`
 (for example `-weatherrain`) forces a weather, so e2e can look at each. Not yet: snow lying on the ground, wet Sims
 (phase 3), sound.
+
+## Phase 4 (what was done, and what was not)
+
+The weather station, snowmen and the two spells are objects. The mod ships them as binary deltas against the original
+game files plus its own `.iff` (a 3 MB weather station for the Legacy build); Simitone has no way to add an object to the
+catalog from a mod yet, and the mod's files cannot be committed. So phase 4 is cut down to its purpose, seeing the
+forecast: the Seasons row of the Options page now shows today's and tomorrow's weather in four parts of the day. The
+Options dialog is taller to fit. Objects (station, snowmen, spells) wait for a way to add objects.
