@@ -1,0 +1,298 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversation simulator</title>
+<style>
+  :root { --page:#101216; --bg:#1b1e24; --line:#343944; --fg:#e8eaf0; --dim:#8b93a3; --hi:#6aa3ff; --ok:#4fbf7f; --warn:#e0a840; --bad:#e5675f; color-scheme:dark; }
+  @media (prefers-color-scheme: light) { :root { --page:#fff; --bg:#f6f7f9; --line:#d9dde4; --fg:#1b1e24; --dim:#626a78; --hi:#2563d9; color-scheme:light; } }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; padding:12px; max-width:1280px; font:13px/1.4 system-ui, sans-serif; color:var(--fg); background:var(--page); }
+  button, select, input[type=text], input[type=number] { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 9px; }
+  button { cursor:pointer; }
+  button.main { background:var(--hi); border-color:var(--hi); color:#fff; font-weight:600; }
+  button.on { border-color:var(--hi); color:var(--hi); }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+  .box { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
+  h4 { margin:0 0 6px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap:8px; margin-top:8px; align-items:start; }
+  input[type=range] { width:100%; min-width:0; accent-color:var(--hi); margin:0; height:16px; }
+  .stats { display:grid; grid-template-columns:64px 1fr 30px 64px 1fr 30px; gap:2px 6px; align-items:center; }
+  .stats output { text-align:right; font-variant-numeric:tabular-nums; }
+  .name { width:9em; font-weight:700; font-size:15px; }
+  details { margin-top:8px; } summary { cursor:pointer; color:var(--dim); }
+  .dim { color:var(--dim); }
+  .chip { border:1px solid var(--line); border-radius:99px; padding:0 8px; font-size:11px; white-space:nowrap; }
+  #log { max-height:70vh; overflow:auto; margin-top:8px; }
+  .turn { border:1px solid transparent; border-radius:8px; padding:6px; cursor:pointer; }
+  .turn.on { border-color:var(--hi); }
+  .say { border:1px solid var(--line); border-radius:12px 12px 12px 3px; padding:6px 10px; margin:3px 30px 3px 0; }
+  .say.reply { border-radius:12px 12px 3px 12px; margin:3px 0 3px 30px; }
+  .bars { display:grid; grid-template-columns:minmax(76px, max-content) 1fr 40px 40px; gap:3px 6px; align-items:center; font-variant-numeric:tabular-nums; }
+  .bars > :nth-child(4n+3), .bars > :nth-child(4n) { text-align:right; }
+  .track { position:relative; height:9px; border-radius:5px; background:color-mix(in srgb, var(--line) 60%, transparent); }
+  .track i { position:absolute; top:0; bottom:0; border-radius:5px; background:var(--dim); opacity:.55; }
+  .track b { position:absolute; top:-2px; bottom:-2px; width:3px; margin-left:-1px; background:var(--hi); border-radius:2px; }
+  .win { color:var(--hi); font-weight:700; }
+  .note { border-left:3px solid var(--warn); padding:2px 0 2px 8px; margin-top:8px; }
+  .up { color:var(--ok); } .down { color:var(--bad); } .meh { color:var(--warn); }
+  hr { border:0; border-top:1px solid var(--line); margin:10px 0; }
+  [hidden] { display:none !important; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  td, th { padding:3px 4px; border-bottom:1px solid var(--line); text-align:right; }
+  td:first-child, th:first-child { text-align:left; }
+  th { font-weight:600; color:var(--dim); font-size:11px; }
+  #error { color:var(--bad); }
+</style>
+
+<div class="row">
+  <select id="scenario" aria-label="Scenario"></select>
+  <button id="save">Save as…</button>
+  <span class="grow"></span>
+  <button class="on" data-view="turns">Step through</button>
+  <button data-view="batch">Run 1,000</button>
+</div>
+<div class="row" style="margin-top:6px">
+  <label class="chip">Seed <input type="number" id="seed" value="4821" style="width:7em; padding:0 4px"></label>
+  <span class="chip" id="laya"></span>
+  <span class="chip" id="built"></span>
+  <span class="chip" title="Chats that already went badly before this one">Bad chats before <input type="number" id="history" min="0" max="10" style="width:4em; padding:0 4px"></span>
+  <label class="chip"><input type="checkbox" id="news"> speaker has news</label>
+  <span class="grow"></span>
+  <button id="reset">Reset conversation</button>
+  <button id="swap">⇄ Swap</button>
+</div>
+<div id="error" role="alert"></div>
+
+<div class="two" id="sims"></div>
+
+<div id="turns">
+  <div class="two">
+    <div class="box">
+      <div class="row"><h4 style="margin:0">Transcript</h4><span class="grow"></span><button id="talk">Talk sheet (as player)</button><button class="main" id="next">Next turn ▸</button></div>
+      <div id="sheet" hidden></div>
+      <div id="log"></div>
+    </div>
+    <div class="box" id="why"></div>
+  </div>
+</div>
+<div id="batch" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const INTERESTS = ['Travel & Toys','Violence & Aliens','Politics & Pets','Sixties & School','Weather','Sports','Music','Outdoors'];
+const QUALITY = { 1:['bad','down'], 2:['okay','meh'], 3:['great','up'] };
+let scenarios = [], scenario, turns = [], result, selected = -1, view = 'turns', stamp;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error(path + ': ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
+}
+const guard = fn => async (...a) => { try { await fn(...a); $('error').textContent = ''; } catch (e) { $('error').textContent = e.message; } };
+const request = () => ({ scenario, seed:+$('seed').value || 0, turns, runs:1000 });
+
+// ---- the two Sims
+function slider(who, key, label, min, max, step) {
+  const v = scenario[who][key];
+  return `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-who="${who}" data-key="${key}" aria-label="${esc(scenario[who].name)} ${label}"><output>${show(key, v)}</output>`;
+}
+const show = (key, v) => ['mood','str','ltr'].includes(key) ? v : v / 100;
+
+function renderSims() {
+  const open = [...document.querySelectorAll('#sims details')].map(d => d.open);
+  $('sims').innerHTML = ['speaker','listener'].map((who, n) => {
+    const s = scenario[who], other = scenario[who === 'speaker' ? 'listener' : 'speaker'];
+    const p = (k, l) => slider(who, k, l, 0, 1000, 100);
+    return `<div class="box">
+      <div class="row"><h4 style="margin:0">${who}</h4><input type="text" class="name" value="${esc(s.name)}" data-who="${who}" data-key="name" aria-label="${who} name"><span class="grow"></span><span class="dim" data-now="${who}"></span></div>
+      <div class="dim" style="margin:6px 0 2px">How ${esc(s.name)} feels about ${esc(other.name)}</div>
+      <div class="stats">${slider(who,'str','Daily',-100,100,1)}${slider(who,'ltr','Lifetime',-100,100,1)}</div>
+      <hr>
+      <div class="stats">${p('nice','Nice')}${p('charisma','Charisma')}${p('playful','Playful')}${p('cooking','Cooking')}${p('outgoing','Outgoing')}${p('logic','Logic')}${slider(who,'mood','Mood',-100,100,1)}${p('mechanical','Mechanical')}<span></span><span></span><span></span>${p('creativity','Creativity')}<span></span><span></span><span></span>${p('body','Body')}</div>
+      <details ${open[n] ? 'open' : ''}><summary>Interests and job</summary>
+        <div class="stats">${INTERESTS.map((name, i) => `<span>${name}</span><input type="range" min="0" max="1000" step="100" value="${s.interests[i]}" data-who="${who}" data-interest="${i}" aria-label="${esc(s.name)} likes ${name}"><output>${s.interests[i] / 100}</output>`).join('')}</div>
+        <div class="row" style="margin-top:6px">Career <input type="text" value="${esc(s.career)}" data-who="${who}" data-key="career" style="width:9em"> Job <input type="text" value="${esc(s.jobTitle)}" data-who="${who}" data-key="jobTitle" style="width:9em"></div>
+      </details>
+    </div>`;
+  }).join('');
+}
+function renderNow() {
+  for (const who of ['speaker','listener']) {
+    const el = document.querySelector(`[data-now="${who}"]`), now = result[who];
+    el.textContent = now.str === scenario[who].str && now.ltr === scenario[who].ltr ? '' : `now: daily ${now.str}, lifetime ${now.ltr}`;
+  }
+}
+$('sims').addEventListener('input', e => {
+  const t = e.target, s = scenario[t.dataset.who];
+  if (!s) return;
+  if (t.dataset.interest !== undefined) { s.interests[+t.dataset.interest] = +t.value; t.nextElementSibling.textContent = t.value / 100; }
+  else if (t.type === 'range') { s[t.dataset.key] = +t.value; t.nextElementSibling.textContent = show(t.dataset.key, +t.value); }
+  else s[t.dataset.key] = t.value;
+});
+$('sims').addEventListener('change', e => { if (e.target.dataset.key === 'name') renderSims(); replay(); });
+
+// ---- the conversation
+const replay = guard(async () => {
+  result = await api('/api/run', request());
+  selected = Math.min(selected, result.turns.length - 1);
+  if (selected < 0) selected = result.turns.length - 1;
+  renderNow(); renderLog(); renderWhy();
+  $('sheet').hidden = true;
+  if (view === 'batch') await runBatch();
+});
+
+function renderLog() {
+  $('log').innerHTML = result.turns.length === 0 ? '<p class="dim">Nothing said yet. Press Next turn.</p>' : result.turns.map((t, i) => {
+    if (t.heldBack) return `<div class="turn ${i === selected ? 'on' : ''}" data-i="${i}"><div class="dim">Turn ${t.number} · no chat</div></div>`;
+    const [word, cls] = QUALITY[t.quality];
+    const what = t.interaction === 'talk' ? 'talk about ' + t.topic : t.interaction;
+    const social = t.player ? '' : `<span class="chip">Social ${signed(t.socialSpeaker)} / ${signed(t.socialListener)}</span>`;
+    const before = i ? result.turns[i - 1] : { speaker:scenario.speaker, listener:scenario.listener };
+    return `<div class="turn ${i === selected ? 'on' : ''}" data-i="${i}">
+      <div class="dim">Turn ${t.number}${t.player ? ' · player' : ''} · ${esc(what)} · ${t.tone.toLowerCase()} · <span class="${cls}">${word}</span></div>
+      ${t.lines.map(([who, text]) => `<div class="say ${who === 'listener' ? 'reply' : ''}">${esc(text)}</div>`).join('')}
+      <div class="row" style="margin-top:4px">${social}<span class="chip">Daily ${signed(t.speaker.str - before.speaker.str)} / ${signed(t.listener.str - before.listener.str)}</span><span class="chip">Lifetime ${signed(t.speaker.ltr - before.speaker.ltr)} / ${signed(t.listener.ltr - before.listener.ltr)}</span></div>
+    </div>`;
+  }).join('');
+}
+const signed = n => (n > 0 ? '+' : '') + n;
+$('log').addEventListener('click', e => { const t = e.target.closest('.turn'); if (t) { selected = +t.dataset.i; renderLog(); renderWhy(); } });
+
+// bar = what the rules gave, line = the total after Laya and the speaker's misjudgment
+function bars(title, options, extra = '') {
+  if (!options.length) return '';
+  const all = options.flatMap(o => [o.rules, o.total]);
+  const min = Math.min(0, ...all), max = Math.max(0.8, ...all), x = v => (v - min) * 100 / (max - min);
+  return `<hr><h4>${title}${extra}</h4><div class="bars"><span></span><span></span><span class="dim">rules</span><span class="dim">total</span>` +
+    [...options].sort((a, b) => b.total - a.total).map(o => `<span class="${o.chosen ? 'win' : ''}">${esc(o.label)}</span>
+      <span class="track" title="${o.laya == null ? '' : 'Laya ' + o.laya.toFixed(2)}"><i style="left:${x(Math.min(0, o.rules))}%; width:${x(Math.max(0, o.rules)) - x(Math.min(0, o.rules))}%"></i><b style="left:${x(o.total)}%"></b></span>
+      <span>${o.rules.toFixed(2)}</span><span class="${o.chosen ? 'win' : ''}">${o.total.toFixed(2)}</span>`).join('') + '</div>';
+}
+function renderWhy() {
+  const t = result.turns[selected];
+  if (!t) {
+    $('why').innerHTML = `<h4>Before the first turn</h4><div class="row"><span class="chip">knows them ${result.knowledge.toFixed(2)}</span><span class="chip">accuracy ${result.accuracy.toFixed(2)}</span><span class="chip">reads mood ${result.reading.toFixed(2)}</span></div>`;
+    return;
+  }
+  const tr = t.trace, a = tr?.assessment;
+  let html = `<h4>Why turn ${t.number} happened</h4>`;
+  if (a) html += `<div class="row"><span class="chip">knows them ${a.knowledge.toFixed(2)}</span><span class="chip">accuracy ${a.accuracy.toFixed(2)}</span><span class="chip">reads mood ${a.effectiveReading.toFixed(2)}</span><span class="chip">true temper: ${esc(tr.temperament)}</span><span class="chip">seed ${t.seed}</span></div>`;
+  html += t.notes.map(n => `<div class="note">${esc(n)}</div>`).join('');
+  if (tr) {
+    html += bars('Interaction', tr.interactions, ' <span style="text-transform:none">· bar = rules, line = after noise</span>');
+    html += bars('Topic', tr.subjects);
+    html += bars('Tone', tr.tones, tr.forcedGentle ? ' · forced gentle' : '');
+    if (tr.forcedGentle) html += '<hr><h4>Tone</h4><div>Gentle, without choosing.</div>';
+    if (tr.outcome.length) html += `<hr><h4>Outcome</h4><table>${tr.outcome.map(c => `<tr><td>${esc(c.label)}</td><td class="${c.value > 0 ? 'up' : c.value < 0 ? 'down' : ''}">${signed(+c.value.toFixed(1))}</td></tr>`).join('')}
+      <tr><td><b>Score ${+tr.score.toFixed(1)}</b> <span class="dim">(${esc(tr.scale)})</span></td><td><b>${QUALITY[t.quality][0]}</b></td></tr></table>`;
+    else html += '<hr><div class="dim">News conversations have no score: telling something new is great, otherwise okay.</div>';
+  }
+  $('why').innerHTML = html;
+}
+
+$('next').onclick = () => { turns.push({ kind:'auto' }); selected = turns.length - 1; replay(); };
+$('reset').onclick = () => { turns = []; selected = -1; replay(); };
+$('talk').onclick = guard(async () => {
+  if (!$('sheet').hidden) { $('sheet').hidden = true; return; }
+  const offer = await api('/api/offer', request());
+  $('sheet').innerHTML = `<hr><h4>Talk with ${esc(scenario.listener.name)}</h4>` +
+    offer.rows.map((r, i) => `<div class="row" style="margin-bottom:4px"><label><input type="radio" name="topic" value="${i}" ${i ? '' : 'checked'}> ${esc(r.title)}</label> <span class="chip">${esc(r.why)}</span></div>`).join('') +
+    `<div class="row" style="margin:6px 0"><input type="text" id="words" placeholder="Say it in your own words (optional)" style="flex:1"></div>
+     <div class="row">${['gentle','playful','bold'].map(k => `<label><input type="radio" name="tone" value="${k}" ${k === offer.tone ? 'checked' : ''}> ${k}</label>`).join(' ')}<span class="grow"></span><button class="main" id="say">Say it</button></div>
+     <div class="dim" style="margin-top:4px">${esc(offer.hint)}</div><hr>`;
+  $('sheet').hidden = false;
+  $('say').onclick = () => {
+    turns.push({ kind:'talk', subject:+document.querySelector('[name=topic]:checked').value, tone:document.querySelector('[name=tone]:checked').value, words:$('words').value });
+    selected = turns.length - 1;
+    replay();
+  };
+});
+
+// ---- a thousand seeds
+const pct = (map, key, runs) => Math.round((map?.[key] || 0) * 1000 / runs) / 10;
+function compare(title, keys, label, current, baseline, runs, baseRuns, goodWhenUp) {
+  return `<h4>${title}</h4><table><tr><th></th><th>Saved baseline</th><th>Current code</th><th>Change</th></tr>${keys.map(k => {
+    const now = pct(current, k, runs), was = baseline ? pct(baseline, k, baseRuns) : null;
+    const d = was == null ? 0 : +(now - was).toFixed(1);
+    const good = goodWhenUp(k);
+    const cls = d === 0 || good === 0 ? '' : (d > 0) === (good > 0) ? 'up' : 'down';
+    return `<tr><td>${label(k)}</td><td>${was == null ? '–' : was + '%'}</td><td>${now}%</td><td class="${cls}">${was == null ? '' : signed(d)}</td></tr>`;
+  }).join('')}</table>`;
+}
+const runBatch = guard(async () => {
+  $('batch').innerHTML = '<p class="dim">Running…</p>';
+  const { current, baseline, saved, sameSettings } = await api('/api/batch', request());
+  const keys = [...new Set([...Object.keys(current.interactions), ...Object.keys(baseline?.interactions || {})])]
+    .sort((a, b) => (current.interactions[b] || 0) - (current.interactions[a] || 0));
+  const broken = current.rules.filter(r => r.count);
+  $('batch').innerHTML = `<div class="two"><div class="box">${compare(`What ${esc(scenario.speaker.name)} chooses next · ${current.runs} seeds`, keys, esc, current.interactions, baseline?.interactions, current.runs, baseline?.runs, () => 0)}</div>
+    <div class="box">${compare('How it goes', ['3','2','1'], k => QUALITY[k][0], current.qualities, baseline?.qualities, current.runs, baseline?.runs, k => k === '3' ? 1 : k === '1' ? -1 : 0)}
+      <hr><h4>Rule checks · ${broken.length ? `<span class="down">${broken.length} broken</span>` : '<span class="up">all hold</span>'}</h4>
+      <table>${current.rules.map(r => `<tr><td>${r.count ? '<span class="down">✗</span>' : '<span class="up">✓</span>'} ${esc(r.rule)}</td><td>${r.count || ''}</td><td>${r.count ? `<button data-seed="${r.firstSeed}">Open one</button>` : ''}</td></tr>`).join('')}</table>
+      ${saved ? `<div class="dim" style="margin-top:8px">Baseline saved ${esc(saved)}</div>` : '<div class="dim" style="margin-top:8px">No baseline yet. Save one before you change the logic.</div>'}
+      ${sameSettings ? '' : '<div class="note">The baseline was saved with different sliders, turns or seed.</div>'}
+      <div class="row" style="margin-top:8px"><button class="main" id="keep">Save as new baseline</button></div></div></div>`;
+  $('keep').onclick = guard(async () => { await api('/api/baseline', request()); await runBatch(); });
+});
+$('batch').addEventListener('click', e => {
+  const seed = e.target.dataset.seed;
+  if (seed === undefined) return;
+  turns.push({ kind:'auto', seed:+seed });
+  selected = turns.length - 1;
+  setView('turns'); replay();
+});
+function setView(v) {
+  view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('turns').hidden = v !== 'turns';
+  $('batch').hidden = v !== 'batch';
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { setView(b.dataset.view); if (view === 'batch') runBatch(); });
+
+// ---- scenarios
+function load(s) {
+  scenario = structuredClone(s);
+  turns = []; selected = -1;
+  $('history').value = scenario.badHistory; $('news').checked = scenario.news;
+  renderSims(); replay();
+}
+async function loadScenarios(pick) {
+  scenarios = await api('/api/scenarios');
+  $('scenario').innerHTML = scenarios.map((s, i) => `<option value="${i}" ${s.name === pick ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+}
+$('scenario').onchange = e => load(scenarios[+e.target.value]);
+$('save').onclick = guard(async () => {
+  const name = prompt('Scenario name', scenario.name);
+  if (!name) return;
+  const saved = await api('/api/scenarios', { ...scenario, name });
+  scenario.name = saved.name;
+  await loadScenarios(saved.name);
+});
+$('seed').onchange = replay;
+$('history').onchange = e => { scenario.badHistory = +e.target.value || 0; replay(); };
+$('news').onchange = e => { scenario.news = e.target.checked; replay(); };
+$('swap').onclick = () => {
+  [scenario.speaker, scenario.listener] = [scenario.listener, scenario.speaker];
+  turns = []; selected = -1; renderSims(); replay();
+};
+
+// ---- a rebuilt app, an edited line or page: replay what is on screen with the same seeds
+async function watch() {
+  try {
+    const v = await api('/api/version');
+    $('built').innerHTML = `<span class="up">●</span> Logic started ${esc(v.built)}`;
+    $('laya').textContent = v.laya ? 'Laya: on (single turns)' : 'Laya: off (built-in rules)';
+    if (stamp && stamp !== v.stamp) {
+      if (v.stamp.split('-')[2] !== stamp.split('-')[2]) location.reload();
+      else await replay();
+    }
+    stamp = v.stamp;
+    $('error').textContent = '';
+  } catch { $('built').innerHTML = '<span class="meh">●</span> rebuilding or stopped…'; }
+  setTimeout(watch, 1500);
+}
+guard(async () => { await loadScenarios(); load(scenarios[0]); watch(); })();
+</script>

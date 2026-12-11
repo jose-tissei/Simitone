@@ -75,7 +75,7 @@ namespace Simitone.Conversations
         // test aid (set by tests): make every autonomous chat use this interaction when it is possible
         public static string ForcedInteraction;
 
-        public static ParallelSocialPlan Plan(RawSim speaker, RawSim listener, LayaClient laya, DialogueBank bank, AiSubjectBank subjects, SocialMemory memory, Random rng, GossipBook gossip = null, int today = 0, long tick = 0)
+        public static ParallelSocialPlan Plan(RawSim speaker, RawSim listener, LayaClient laya, DialogueBank bank, AiSubjectBank subjects, SocialMemory memory, Random rng, GossipBook gossip = null, int today = 0, long tick = 0, PlanTrace trace = null)
         {
             speaker = speaker ?? new RawSim();
             listener = listener ?? new RawSim();
@@ -99,6 +99,7 @@ namespace Simitone.Conversations
 
             var assessment = SocialIntelligence.Assess(speaker, listener, trueTemper, memory);
             bool deescalating = memory.IsDeescalating(speaker, listener);
+            if (trace != null) { trace.Assessment = assessment; trace.Temperament = trueTemper; }
 
             // 2. Build eligible candidate verbal interactions
             var candidates = BuildCandidateInteractions(speaker, listener, assessment, memory);
@@ -121,9 +122,11 @@ namespace Simitone.Conversations
             }
 
             // 4. Blend Laya scores + SocialIntelligence heuristics + SocialMemory + misjudgment noise
-            string chosenInteraction = PickBestInteraction(candidates, layaScores, speaker, listener, assessment, memory, rng);
+            string chosenInteraction = PickBestInteraction(candidates, layaScores, speaker, listener, assessment, memory, rng, trace);
             var forced = ForcedInteraction;
             if (!string.IsNullOrEmpty(forced) && candidates.Contains(forced)) chosenInteraction = forced;
+
+            if (trace != null) foreach (var o in trace.Interactions) o.Chosen = o.Key == chosenInteraction;
 
             if (chosenInteraction == "gossip")
             {
@@ -146,14 +149,14 @@ namespace Simitone.Conversations
                     subjProbs = laya.ScoreChoices(topicPrompt, SubjectQuestion, subjCriteria);
                     if (subjProbs != null && subjProbs.Count > 0) usedLaya = true;
                 }
-                chosenSubject = PickBestSubject(subjCandidates, subjProbs, speaker, listener, assessment, memory, rng);
+                chosenSubject = PickBestSubject(subjCandidates, subjProbs, speaker, listener, assessment, memory, rng, trace);
             }
 
             // 6. Choose tone (Gentle forced during de-escalation; otherwise guided by traits, mood, perception, memory)
-            Tone tone = ChooseTone(speaker, listener, assessment, memory, chosenSubject, deescalating, rng);
+            Tone tone = ChooseTone(speaker, listener, assessment, memory, chosenSubject, deescalating, rng, trace);
 
             // 7. Evaluate outcome against listener's TRUE state (so misreading the room or bad mood can genuinely backfire)
-            int quality = EvaluateQuality(chosenInteraction, chosenSubject, tone, speaker, listener, trueTemper, assessment);
+            int quality = EvaluateQuality(chosenInteraction, chosenSubject, tone, speaker, listener, trueTemper, assessment, trace);
 
             // 8. Compute authentic Social motive and STR/LTR deltas
             short spSoc, lsSoc, spStr, lsStr, spLtr, lsLtr;
@@ -248,7 +251,7 @@ namespace Simitone.Conversations
             return list.Where(i => !memory.IsInteractionForbidden(speaker, listener, i)).ToList();
         }
 
-        static string PickBestInteraction(List<string> candidates, Dictionary<string, double> layaScores, RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, Random rng)
+        static string PickBestInteraction(List<string> candidates, Dictionary<string, double> layaScores, RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, Random rng, PlanTrace trace)
         {
             if (candidates.Count == 0) return "talk";
             string best = candidates[0];
@@ -267,12 +270,14 @@ namespace Simitone.Conversations
                 if (c == "gossip") combined = h + 0.10;
                 double noise = (rng.NextDouble() * 2.0 - 1.0) * noiseScale * (deesc ? 0.35 : 1.0);
                 double total = combined + noise;
+                trace?.Interactions.Add(new ScoredOption { Key = c, Label = c, Rules = c == "gossip" ? h + 0.10 : h,
+                    Laya = layaScores != null && c != "gossip" ? laya : (double?)null, Total = total });
                 if (total > bestScore) { bestScore = total; best = c; }
             }
             return best;
         }
 
-        static AiSubject PickBestSubject(List<AiSubject> candidates, Dictionary<string, double> layaScores, RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, Random rng)
+        static AiSubject PickBestSubject(List<AiSubject> candidates, Dictionary<string, double> layaScores, RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, Random rng, PlanTrace trace)
         {
             if (candidates == null || candidates.Count == 0) return AiSubjectBank.Builtin().All[0];
             AiSubject best = candidates[0];
@@ -293,14 +298,20 @@ namespace Simitone.Conversations
                 double combined = layaScores != null ? laya * 0.45 + h * 0.55 : h;
                 double noise = (rng.NextDouble() * 2.0 - 1.0) * noiseScale;
                 double total = combined + noise;
+                trace?.Subjects.Add(new ScoredOption { Key = s.Id, Label = s.Title, Rules = h, Laya = layaScores != null ? laya : (double?)null, Total = total });
                 if (total > bestScore) { bestScore = total; best = s; }
             }
+            if (trace != null) foreach (var o in trace.Subjects) o.Chosen = o.Key == best.Id;
             return best;
         }
 
-        static Tone ChooseTone(RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, AiSubject subject, bool deescalating, Random rng)
+        static Tone ChooseTone(RawSim speaker, RawSim listener, SocialAssessment a, SocialMemory memory, AiSubject subject, bool deescalating, Random rng, PlanTrace trace)
         {
-            if (deescalating) return Tone.Gentle;
+            if (deescalating)
+            {
+                if (trace != null) trace.ForcedGentle = true;
+                return Tone.Gentle;
+            }
             var scores = new double[3];
             scores[(int)Tone.Gentle] = 0.30 + (speaker.Nice / 1000.0) * 0.35 + (a.PerceivesListenerBadMood ? 0.30 : 0.0)
                                      + (a.PerceivedTemperament == Temperament.EasilyOffended || a.PerceivedTemperament == Temperament.Cold ? 0.25 : 0.0);
@@ -313,14 +324,19 @@ namespace Simitone.Conversations
                                    - (a.PerceivedTemperament == Temperament.EasilyOffended || a.PerceivedTemperament == Temperament.Cold ? 0.30 : 0.0);
 
             if (subject != null) scores[(int)subject.ToneHint] += 0.10;
+            var rules = new double[3];
             for (int t = 0; t < 3; t++)
             {
                 scores[t] += memory.ToneAdjustment(speaker, listener, (Tone)t);
+                rules[t] = scores[t];
                 scores[t] += (rng.NextDouble() * 2.0 - 1.0) * (1.0 - a.Accuracy) * 0.45;
             }
             int best = 0;
             if (scores[1] > scores[best]) best = 1;
             if (scores[2] > scores[best]) best = 2;
+            if (trace != null)
+                for (int t = 0; t < 3; t++)
+                    trace.Tones.Add(new ScoredOption { Key = Names.ToneLabels[t], Label = Names.ToneLabels[t], Rules = rules[t], Total = scores[t], Chosen = t == best });
             return (Tone)best;
         }
 
@@ -334,37 +350,60 @@ namespace Simitone.Conversations
         }
 
         // Evaluates the outcome against the listener's TRUE temperament, mood, interests, skills, and relationship.
-        static int EvaluateQuality(string interaction, AiSubject subject, Tone tone, RawSim speaker, RawSim listener, Temperament trueTemper, SocialAssessment a)
+        static int EvaluateQuality(string interaction, AiSubject subject, Tone tone, RawSim speaker, RawSim listener, Temperament trueTemper, SocialAssessment a, PlanTrace trace)
         {
             int toneShift = OutcomeResolver.Shift(tone, trueTemper);
             int charismaBoost = speaker.Charisma >= 650 ? 1 : 0;
+            double score = 0.0;
+            void Add(string label, double value)
+            {
+                score += value;
+                trace?.Outcome.Add(new Contribution { Label = label, Value = value });
+            }
+            int Done(int quality, string scale)
+            {
+                if (trace != null) { trace.Score = score; trace.Scale = scale; }
+                return quality;
+            }
 
             if (interaction == "talk" && subject != null)
             {
                 var lsInt = listener.Interests != null && listener.Interests.Length >= 8 ? listener.Interests : new short[8];
                 int liking = TopicLogic.Liking(lsInt[subject.Interest]);   // 0, 1, 2
-                int baseQ = liking == 2 ? 3 : (liking == 1 ? 2 : 1);
+                Add("Listener's interest in the topic", liking == 2 ? 3 : (liking == 1 ? 2 : 1));
                 if (subject.Skill != SkillKind.None && listener.SkillValue(subject.Skill) >= 400 && speaker.SkillValue(subject.Skill) >= 300)
-                    baseQ = Math.Min(3, baseQ + 1);
-                int moodShift = listener.Mood < -50 && tone == Tone.Bold ? -1 : 0;
-                int total = baseQ + (toneShift > 0 ? 1 : (toneShift < 0 ? -1 : 0)) + moodShift;
-                if (total <= 1 && charismaBoost > 0 && tone == Tone.Gentle && liking >= 1) total = 2;
-                return Math.Max(1, Math.Min(3, total));
+                    Add("Both good at it", Math.Min(3, score + 1) - score);
+                if (toneShift != 0) Add("Tone on their temperament", toneShift > 0 ? 1 : -1);
+                if (listener.Mood < -50 && tone == Tone.Bold) Add("Bold on a very bad mood", -1);
+                if (score <= 1 && charismaBoost > 0 && tone == Tone.Gentle && liking >= 1) Add("Charisma rescues it", 2 - score);
+                return Done((int)Math.Max(1, Math.Min(3, score)), "1 bad, 2 okay, 3 great");
             }
 
             // Verbal non-talk interactions scored against listener's true relationship, mood, and temperament
-            double score = speaker.TargetStrToMe * 0.65 + listener.Mood * 0.60 + speaker.Charisma * 0.04 + toneShift * 28.0;
-            if (interaction == "cheerup") score += listener.Mood < -20 ? 35.0 : -10.0;
-            else if (interaction == "apologize") score += tone == Tone.Gentle ? 35.0 : 10.0;
-            else if (interaction == "compliment") score += listener.Nice >= 400 ? 22.0 : 5.0;
-            else if (interaction == "joke") score += (listener.Playful - 450) * 0.07;
-            else if (interaction == "brag") score += (speaker.TopSkills(600).Length > 0 ? 10.0 : -15.0) - (listener.Nice < 400 ? 20.0 : 0.0);
-            else if (interaction == "flirt") score += speaker.TargetLtrToMe * 0.55 - 25.0;
-            else if (interaction == "tease") score += (trueTemper == Temperament.ThickSkinned ? 25.0 : -35.0);
+            Add("Listener's liking of the speaker", speaker.TargetStrToMe * 0.65);
+            Add("Listener's mood", listener.Mood * 0.60);
+            Add("Speaker's charisma", speaker.Charisma * 0.04);
+            Add("Tone on their temperament", toneShift * 28.0);
+            if (interaction == "cheerup") Add("Cheering up fits their mood", listener.Mood < -20 ? 35.0 : -10.0);
+            else if (interaction == "apologize") Add("Apology", tone == Tone.Gentle ? 35.0 : 10.0);
+            else if (interaction == "compliment") Add("Compliment on a nice Sim", listener.Nice >= 400 ? 22.0 : 5.0);
+            else if (interaction == "joke") Add("Joke fit (playfulness)", (listener.Playful - 450) * 0.07);
+            else if (interaction == "brag") Add("Something to brag about", (speaker.TopSkills(600).Length > 0 ? 10.0 : -15.0) - (listener.Nice < 400 ? 20.0 : 0.0));
+            else if (interaction == "flirt") Add("Listener's lifetime liking", speaker.TargetLtrToMe * 0.55 - 25.0);
+            else if (interaction == "tease") Add("Teasing", trueTemper == Temperament.ThickSkinned ? 25.0 : -35.0);
 
-            if (score >= 42.0) return 3;
-            if (score >= -20.0) return 2;
-            return 1;
+            return Done(score >= 42.0 ? 3 : (score >= -20.0 ? 2 : 1), "great from 42, bad below -20");
+        }
+
+        // What both Sims remember of a chat that happened (the relationship values are the ones after it).
+        public static void Remember(SocialMemory memory, RawSim speaker, RawSim listener, ParallelSocialPlan plan)
+        {
+            var interest = plan.Subject != null ? plan.Subject.Interest : -1;
+            memory.Record(speaker, listener, plan.Interaction, plan.Tone, plan.Subject?.Id, plan.Quality, interest,
+                plan.DiscoveredSkill, plan.Subject?.Title, plan.ListenerTemperament);
+            if (plan.Gossip != null) memory.RecordReciprocal(listener, speaker, plan.Interaction, plan.Quality, -1, SkillKind.None, null, null);
+            else memory.RecordReciprocal(listener, speaker, plan.Interaction, plan.Quality, interest,
+                plan.Subject?.Skill ?? SkillKind.None, plan.Subject?.Id, plan.Subject?.Title);
         }
 
         static void ComputeDeltas(string interaction, int quality, out short spSoc, out short lsSoc, out short spStr, out short lsStr, out short spLtr, out short lsLtr)

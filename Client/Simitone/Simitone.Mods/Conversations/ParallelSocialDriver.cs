@@ -201,14 +201,11 @@ namespace Simitone.Mods.Conversations
             SimReader.Relationship(vm, speaker, listener, out done.Speaker.StrToTarget, out done.Speaker.LtrToTarget);
             SimReader.Relationship(vm, listener, speaker, out done.Listener.StrToTarget, out done.Listener.LtrToTarget);
 
-            var interest = plan.Subject != null ? plan.Subject.Interest : -1;
-            _module.Memory.Record(done.Speaker, done.Listener, plan.Interaction, plan.Tone, plan.Subject?.Id, plan.Quality, interest,
-                plan.DiscoveredSkill, plan.Subject?.Title, plan.ListenerTemperament);
+            ParallelSocialPlanner.Remember(_module.Memory, done.Speaker, done.Listener, plan);
 
             if (plan.Gossip != null)
             {
                 _gossip.Book.Apply(plan.Gossip);
-                _module.Memory.RecordReciprocal(done.Listener, done.Speaker, plan.Interaction, plan.Quality, -1, SkillKind.None, null, null);
                 QueueLines(done, plan);
                 ShowDue(vm);
                 _gossip.Save();
@@ -216,8 +213,6 @@ namespace Simitone.Mods.Conversations
             else
             {
                 if (_module.GossipEnabled) _gossip.OnInteraction(vm, speaker, listener, plan.Interaction, plan.Quality);
-                _module.Memory.RecordReciprocal(done.Listener, done.Speaker, plan.Interaction, plan.Quality, interest,
-                    plan.Subject?.Skill ?? SkillKind.None, plan.Subject?.Id, plan.Subject?.Title);
                 _module.Say(vm, speaker, done.Speaker.Name, plan.SpeakerLine, listener, done.Listener.Name, plan.ReplyLine);
             }
             if (++_unsaved >= 2)

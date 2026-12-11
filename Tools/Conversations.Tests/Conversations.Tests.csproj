@@ -9,6 +9,8 @@
     <!-- the logic is the library the source build ships; neither needs game assemblies -->
     <ProjectReference Include="../../Client/Simitone/Simitone.Conversations/Simitone.Conversations.csproj" />
     <Compile Include="..\Render\Logic\*.cs" Link="RenderLogic\%(Filename)%(Extension)" />
+    <!-- the simulator's engine (without its web host) -->
+    <Compile Include="..\ConversationSim\Simulator.cs;..\ConversationSim\Rules.cs;..\ConversationSim\Scenarios.cs" Link="ConversationSim\%(Filename)%(Extension)" />
     <Compile Include="..\HtmlUi\Template.cs" Link="HtmlUi\Template.cs" />
     <Compile Include="..\..\Client\Simitone\Simitone.HtmlUi\ThemeTokens.cs" Link="HtmlUi\ThemeTokens.cs" />
   </ItemGroup>

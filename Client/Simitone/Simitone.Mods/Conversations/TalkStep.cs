@@ -192,11 +192,8 @@ namespace Simitone.Mods.Conversations
             social.SetAttribute(2, (short)subject.Interest);
 
             var temperament = _module.Laya.CachedTemperament(p.ListenerProfile);
-            var liking = TopicLogic.Liking(p.Listener.Interests[subject.Interest]);
-            var quality = liking == 2 ? 3 : liking == 1 ? 2 : 1;
-            if (subject.Skill != SkillKind.None && p.Listener.SkillValue(subject.Skill) >= 400 && p.Speaker.SkillValue(subject.Skill) >= 300)
-                quality = Math.Min(3, quality + 1);
-            var tone = chosen ?? (p.Speaker.Playful > 650 ? Tone.Playful : p.Speaker.Outgoing > 650 && p.Speaker.Nice < 400 ? Tone.Bold : subject.ToneHint);
+            var quality = TalkRules.Quality(p.Speaker, p.Listener, subject);
+            var tone = chosen ?? TalkRules.OwnTone(p.Speaker, subject);
 
             string Fill(string line) => DialogueBank.Fill(line, p.SpeakerProfile.Name, p.ListenerProfile.Name, p.ListenerProfile.JobTitle, subject.Title);
             var decision = new ConvoDecision

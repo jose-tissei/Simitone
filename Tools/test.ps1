@@ -62,6 +62,8 @@ switch ($Level) {
     'quick' {
         $ok = $true; $watch = [Diagnostics.Stopwatch]::StartNew()
         foreach ($p in 'Client/Simitone/Simitone.Tests', 'Client/Simitone/Simitone.Mods.Tests', 'Tools/Build.Tests', 'Tools/SpriteCards.Tests', 'Tools/Conversations.Tests') { if (-not (Test-Project $p)) { $ok = $false } }
+        # the simulator's web host is in no test project: it must at least build
+        & dotnet build Tools/ConversationSim --nologo -v q | Out-Null; if ($LASTEXITCODE -ne 0) { Write-Host 'the conversation simulator did not build' -ForegroundColor Red; $ok = $false }
         & pwsh -NoProfile -File Tools/Check-Traceability.ps1 -SelfTest | Out-Host; if ($LASTEXITCODE -ne 0) { $ok = $false }
         & pwsh -NoProfile -File Tools/Check-Traceability.ps1 | Out-Host; if ($LASTEXITCODE -ne 0) { $ok = $false }
         $seconds = [int]$watch.Elapsed.TotalSeconds

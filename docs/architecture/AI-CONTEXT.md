@@ -20,6 +20,7 @@ pwsh Tools/test.ps1 -Level quick         # unit tests + traceability, < 2 min, n
 pwsh Tools/test.ps1 -Level vm            # headless game tests (SIMS_PATH or the Maxis install)
 pwsh Tools/test.ps1 -Level e2e           # drives out/game with simtool, in the background
 pwsh Tools/test.ps1 -Level soak -Minutes 30
+pwsh Tools/sim.ps1                       # conversation simulator (http://127.0.0.1:5123): the logic without the game
 pwsh Tools/install.ps1                   # beside the old installs (the-sims-source); brings Laya and settings along
 git config core.hooksPath Tools/hooks    # once: pre-commit unit tests; pre-push build + quick + vm + e2e (> 10 min)
 ```

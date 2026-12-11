@@ -44,6 +44,9 @@ namespace Simitone.Conversations
 
         public DialogueBank() { file = new BankFile(); }
 
+        // starts over on "do not repeat the last line", so the same seeds give the same lines again (the simulator replays)
+        public void ForgetRecent() { last.Clear(); }
+
         DialogueBank(BankFile f) { file = f ?? new BankFile(); Loaded = f != null; }
 
         // an empty or damaged file means "use the built-in lines", never an exception

@@ -245,3 +245,7 @@ Client/Simitone/Simitone/
 Client/Simitone/TS1.Scripts
 # source build output (Tools/build.ps1)
 /out/
+
+# conversation simulator: your own scenarios and baselines
+Tools/ConversationSim/scenarios/
+Tools/ConversationSim/baselines/
