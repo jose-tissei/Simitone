@@ -36,7 +36,19 @@ Out of scope: 3D modes; the Complete Collection's exe; the mods' installers and 
 | SEAS-06 | The module SHALL be a switch on the Options page and in mods.ini (`seasons=off`); off, it SHALL do nothing and write nothing. |
 | SEAS-07 | Different houses SHALL keep separate calendars. |
 
-Phase 1b (weekends off) and later get their requirement IDs when they are designed.
+## Phase 1b requirements (weekends off)
+
+| ID | Requirement |
+|---|---|
+| SEAS-08 | WHEN it is Saturday or Sunday in the household's calendar THEN no carpool and no school bus SHALL come and nobody SHALL be warned, fired or marked absent for it; on other days they come as the game has them; with "Weekends off" switched off, every day is as in the game. |
+
+How: the street portal object ("Portal - Car", GUID 865A6812) sends both from its `process` routine. A new engine hook,
+`VMHooks.SubroutineSkipped`, lets a module skip routines of one object; on weekends the Seasons module skips
+`warn/fire people who miss work` (4126), `process warnings car pools` (4125), `check for school bus schedule` (4115),
+`lower all kids grades` (4117), `set car type` (4107) and `Create Car` (4106). Not done: Sims on a night shift that spans
+the weekend boundary are treated by the clock like anyone else.
+
+Later phases get their requirement IDs when they are designed.
 
 ## Reference notes (Four Seasons beta 2, from its README)
 

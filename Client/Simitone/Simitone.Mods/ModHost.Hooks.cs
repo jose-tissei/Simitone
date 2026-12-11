@@ -12,6 +12,7 @@ namespace Simitone.Mods
         internal readonly List<(IModule Module, Action<VM, uint> Handler)> Ticks = new();
         internal readonly List<(IModule Module, Action<VMContext> Handler)> Contexts = new();
         internal readonly List<(IModule Module, Action<VMStackFrame, ushort> Handler)> Subroutines = new();
+        internal readonly List<(IModule Module, uint Guid, HashSet<ushort> Routines, Func<bool> When)> Skips = new();
         internal readonly List<(IModule Module, Func<List<VMPieMenuInteraction>, VMEntity, VM, VMEntity, List<VMPieMenuInteraction>> Handler)> PieMenus = new();
 
         private void Wire()
@@ -19,6 +20,7 @@ namespace Simitone.Mods
             if (Ticks.Count > 0) VMHooks.Tick += OnTick;
             if (Contexts.Count > 0) VMHooks.ContextReady += OnContextReady;
             if (Subroutines.Count > 0) VMHooks.SubroutineCalled += OnSubroutine;
+            if (Skips.Count > 0) VMHooks.SubroutineSkipped = OnSkip;
             if (PieMenus.Count > 0) VMHooks.PieMenuBuilt += OnPieMenu;
             WireUI();
         }
@@ -28,11 +30,13 @@ namespace Simitone.Mods
             VMHooks.Tick -= OnTick;
             VMHooks.ContextReady -= OnContextReady;
             VMHooks.SubroutineCalled -= OnSubroutine;
+            VMHooks.SubroutineSkipped = null;
             VMHooks.PieMenuBuilt -= OnPieMenu;
             UnwireUI();
             Ticks.Clear();
             Contexts.Clear();
             Subroutines.Clear();
+            Skips.Clear();
             PieMenus.Clear();
         }
 
@@ -44,6 +48,20 @@ namespace Simitone.Mods
         internal void OnContextReady(VMContext context)
         {
             foreach (var (module, handler) in Contexts) Dispatch(module, () => handler(context));
+        }
+
+        // very frequent: the object and routine are compared before anything else is done
+        internal bool OnSkip(VMStackFrame frame, ushort routine)
+        {
+            var guid = frame.Callee?.Object.OBJ.GUID;
+            foreach (var (module, objectGuid, routines, when) in Skips)
+            {
+                if (guid != objectGuid || !routines.Contains(routine)) continue;
+                var skip = false;
+                Dispatch(module, () => skip = when());
+                if (skip) return true;
+            }
+            return false;
         }
 
         internal void OnSubroutine(VMStackFrame frame, ushort opcode)

@@ -22,6 +22,12 @@ namespace Simitone.Mods.Seasons
         private int _ticks;
         private int _lastDay = -1;
         private int _lastHouse = -1;
+        private bool _weekend;
+
+        // the street portal object that sends the carpool and the school bus, and its routines that do it
+        internal const uint PortalCarGuid = 0x865A6812;
+        // warn/fire people who miss work, warnings for car pools, school bus schedule, lower grades, set car type, create car
+        internal static readonly ushort[] WeekdayOnly = { 4126, 4125, 4115, 4117, 4107, 4106 };
 
         /// <param name="folder">Where seasons.json lives; null keeps nothing between runs.</param>
         public SeasonsModule(ModSettings settings, string folder = null)
@@ -51,6 +57,7 @@ namespace Simitone.Mods.Seasons
             _context = context;
             _houses = Load();
             context.Hooks.Tick((vm, _) => OnTick(vm));
+            context.Hooks.SkipRoutines(PortalCarGuid, WeekdayOnly, () => _weekend);
         }
 
         public void Stop()
@@ -58,6 +65,7 @@ namespace Simitone.Mods.Seasons
             _context = null;
             Today = null;
             Now = null;
+            _weekend = false;
             _lastDay = _lastHouse = -1;
         }
 
@@ -80,6 +88,7 @@ namespace Simitone.Mods.Seasons
             {
                 Today = null;
                 Now = null;
+                _weekend = false;
                 _lastDay = -1;
                 return;
             }
@@ -104,6 +113,7 @@ namespace Simitone.Mods.Seasons
 
             Today = calendar.At(day);
             Now = Seasons.Forecast.For(calendar, day, PartOf(clock.Hours));
+            _weekend = Today.Value.Weekend && _settings.WeekendsOff;
             if (day != _lastDay || house != _lastHouse)
             {
                 _lastDay = day;

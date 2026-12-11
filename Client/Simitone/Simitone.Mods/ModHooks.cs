@@ -30,6 +30,12 @@ namespace Simitone.Mods
         public void ContextReady(Action<VMContext> handler) => _host.Contexts.Add((_module, handler));
         /// <summary>A SimAntics subroutine is about to run: the calling frame and routine number. Very frequent.</summary>
         public void SubroutineCalled(Action<VMStackFrame, ushort> handler) => _host.Subroutines.Add((_module, handler));
+        /// <summary>
+        /// Skip these routines of the object with this GUID while <paramref name="when"/> says so: the call then simply
+        /// returns true and none of it runs.
+        /// </summary>
+        public void SkipRoutines(uint objectGuid, ushort[] routines, Func<bool> when) =>
+            _host.Skips.Add((_module, objectGuid, new HashSet<ushort>(routines), when));
         /// <summary>Change an interaction list: (list, target, vm, caller). Each handler sees the previous one's result.</summary>
         public void PieMenuBuilt(Func<List<VMPieMenuInteraction>, VMEntity, VM, VMEntity, List<VMPieMenuInteraction>> handler) =>
             _host.PieMenus.Add((_module, handler));

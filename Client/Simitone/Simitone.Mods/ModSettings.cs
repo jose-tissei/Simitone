@@ -14,6 +14,7 @@ namespace Simitone.Mods
         private bool _dayTheme;
         private bool _switchOff;
         private bool _seasons;
+        private bool _weekendsOff;
         private int _seasonDays;
 
         public ModSettings(string folder = null)
@@ -23,6 +24,7 @@ namespace Simitone.Mods
             _dayTheme = Read("conversations.theme") == "day";
             _switchOff = Read("switchoff") != "off";
             _seasons = Read("seasons") != "off";
+            _weekendsOff = Read("seasons.weekends") != "off";
             _seasonDays = int.TryParse(Read("seasons.days"), out var days) && Array.IndexOf(new[] { 7, 14, 28 }, days) >= 0 ? days : 7;
         }
 
@@ -51,6 +53,13 @@ namespace Simitone.Mods
         {
             get => _seasons;
             set { _seasons = value; Write("seasons", value ? "on" : "off"); }
+        }
+
+        /// <summary>Saturdays and Sundays: no carpool, no school bus, nobody marked absent.</summary>
+        public bool WeekendsOff
+        {
+            get => _weekendsOff;
+            set { _weekendsOff = value; Write("seasons.weekends", value ? "on" : "off"); }
         }
 
         /// <summary>Game days in a season: 7, 14 or 28.</summary>

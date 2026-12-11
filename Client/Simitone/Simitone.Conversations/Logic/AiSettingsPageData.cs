@@ -7,7 +7,7 @@ namespace Simitone.Conversations
     public static class AiSettingsPageData
     {
         // layaState: "up", "paused" or "off"
-        public static Dictionary<string, object> Build(bool convo, bool gossip, bool simpleMenu, bool day, string layaState, string viewMode = "", bool aa = false, bool light = false, bool hasView = false, bool hasAi = true, bool? switchOff = null, bool? seasons = null, int seasonDays = 7, string seasonText = "")
+        public static Dictionary<string, object> Build(bool convo, bool gossip, bool simpleMenu, bool day, string layaState, string viewMode = "", bool aa = false, bool light = false, bool hasView = false, bool hasAi = true, bool? switchOff = null, bool? seasons = null, int seasonDays = 7, string seasonText = "", bool weekendsOff = true)
         {
             string text = layaState == "up" ? "Running: Sims can think about what to say"
                 : layaState == "paused" ? "Paused: Sims use the built-in lines for now"
@@ -18,7 +18,7 @@ namespace Simitone.Conversations
                 { "layaUp", layaState == "up" }, { "layaText", text },
                 { "hasView", hasView }, { "hasAi", hasAi }, { "aa", aa }, { "light", light },
                 { "hasSwitchOff", switchOff != null }, { "switchOff", switchOff == true },
-                { "hasSeasons", seasons != null }, { "seasons", seasons == true }, { "seasonText", seasonText },
+                { "hasSeasons", seasons != null }, { "seasons", seasons == true }, { "seasonText", seasonText }, { "weekendsOff", weekendsOff },
                 { "days7", seasonDays == 7 }, { "days14", seasonDays == 14 }, { "days28", seasonDays == 28 },
                 { "tiles", ViewTiles.Select(t => (object)new Dictionary<string, object> { { "id", t[0] }, { "label", t[1] }, { "icon", t[2] }, { "on", t[0] == viewMode } }).ToList() },
             };
@@ -48,6 +48,7 @@ namespace Simitone.Conversations
                 case "toggle-switchoff": return "switchoff";
                 case "toggle-seasons": return "seasons";
                 case "toggle-seasondays": return "seasondays";
+                case "toggle-weekends": return "weekends";
                 case "save": case "hood": case "reload": case "quit": return action;
                 default: return null;
             }
