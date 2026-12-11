@@ -72,6 +72,18 @@
         <!--#if switchOff--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
       </div>
       <!--/if-->
+      <!--#if hasSeasons-->
+      <div class="orow" data-action="toggle-seasons">
+        <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Seasons</span><span class="sub">{{seasonText}}</span></div>
+        <!--#if seasons--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
+      </div>
+      <!--#if seasons-->
+      <div class="orow" data-action="toggle-seasondays">
+        <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Season length</span><span class="sub">Days in each season.</span></div>
+        <div class="seg"><div class="opt<!--#if days7--> on<!--/if-->"><span>7</span></div><div class="opt<!--#if days14--> on<!--/if-->"><span>14</span></div><div class="opt<!--#if days28--> on<!--/if-->"><span>28</span></div></div>
+      </div>
+      <!--/if-->
+      <!--/if-->
     </div>
   </div>
 

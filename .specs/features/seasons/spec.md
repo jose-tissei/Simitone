@@ -1,0 +1,45 @@
+# Seasons Specification
+
+**Status**: Phase 1 in progress · **Created**: 2026-12-11 · **Scope size**: Large
+
+## Problem Statement
+
+The Sims 1 has no seasons, weather or weekends. Two fan-made mods add them for the Legacy Collection:
+*The Sims 1 Four Seasons* (TS1-Mod-Studio, beta 2) and *The Sims Seasons* (SimReMods, an expansion). Neither states a
+licence. Their code cannot run here: it is injected into `sims.exe` (one build per exe hash), draws weather in a separate
+overlay window and changes game data by binary patches against the original `.far` files. Simitone is a different engine,
+so the features are rebuilt as Simitone modules, using the mods as the feature reference. Their files stay in `.local/`
+(gitignored) and are never committed.
+
+## Phases
+
+| Phase | What | Needs |
+|---|---|---|
+| 1 | Calendar (weekday, season, season length), forecast, Options switch, kept per household | VM clock, mods.ini, `seasons.json` |
+| 1b | Weekends off for school and work | reading the carpool/school-bus scripts |
+| 2 | Weather drawn in the 2D world (rain, snow, fog, thunder), snow on lawns and roofs | a world render seam |
+| 3 | Effects on Sims: wet, ill, shelter, winter clothes, puddles | VM hooks |
+| 4 | Weather station, snowmen, two spells | objects |
+| 5 | The SimReMods expansion: objects, careers, holidays | its data |
+
+Out of scope: 3D modes; the Complete Collection's exe; the mods' installers and overlay apps.
+
+## Phase 1 requirements
+
+| ID | Requirement |
+|---|---|
+| SEAS-01 | WHEN a household's lot is first seen THEN its calendar SHALL start on a Monday in spring, day 1, and the weekday and season SHALL follow the game's own days from then on. |
+| SEAS-02 | A season SHALL last 7, 14 or 28 game days (the player's choice); changing it SHALL keep the current season and clamp the day. Four seasons make a year. |
+| SEAS-03 | WHEN the household is saved and the game restarted THEN the calendar and its weather seed SHALL be the same (`Documents\Simitone\seasons.json`, one entry per house). |
+| SEAS-04 | The forecast for a day part (night, morning, afternoon, evening) SHALL be the same every time it is asked, and tomorrow's SHALL not change when today passes. |
+| SEAS-05 | Snow and blizzards SHALL only be forecast at or below 1 °C; each season SHALL have its own mix of weather and temperature. |
+| SEAS-06 | The module SHALL be a switch on the Options page and in mods.ini (`seasons=off`); off, it SHALL do nothing and write nothing. |
+| SEAS-07 | Different houses SHALL keep separate calendars. |
+
+Phase 1b (weekends off) and later get their requirement IDs when they are designed.
+
+## Reference notes (Four Seasons beta 2, from its README)
+
+Seven-day seasons by default, 14 or 28 optional. Mon–Sun week, weekends off for school and work. Forecast panel: today's
+weekday, season, temperature, weather; tomorrow in four parts. Weather: rain, thunderstorms, hail, snow, blizzards, fog.
+Snow melts as it warms. Winter outfits below freezing. Weather station is a reward at 10 Logic + 10 Mechanical.

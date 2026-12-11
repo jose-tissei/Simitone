@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 
 namespace Simitone.Mods
@@ -12,6 +13,8 @@ namespace Simitone.Mods
         private bool _fullMenu;
         private bool _dayTheme;
         private bool _switchOff;
+        private bool _seasons;
+        private int _seasonDays;
 
         public ModSettings(string folder = null)
         {
@@ -19,6 +22,8 @@ namespace Simitone.Mods
             _fullMenu = Read("conversations.menu") == "full";
             _dayTheme = Read("conversations.theme") == "day";
             _switchOff = Read("switchoff") != "off";
+            _seasons = Read("seasons") != "off";
+            _seasonDays = int.TryParse(Read("seasons.days"), out var days) && Array.IndexOf(new[] { 7, 14, 28 }, days) >= 0 ? days : 7;
         }
 
         /// <summary>The pie shows the game's list as it is, instead of the grouped one (PIE-04).</summary>
@@ -39,6 +44,25 @@ namespace Simitone.Mods
         {
             get => _switchOff;
             set { _switchOff = value; Write("switchoff", value ? "on" : "off"); }
+        }
+
+        /// <summary>The calendar and the weather forecast are kept.</summary>
+        public bool Seasons
+        {
+            get => _seasons;
+            set { _seasons = value; Write("seasons", value ? "on" : "off"); }
+        }
+
+        /// <summary>Game days in a season: 7, 14 or 28.</summary>
+        public int SeasonDays
+        {
+            get => _seasonDays;
+            set
+            {
+                if (Array.IndexOf(new[] { 7, 14, 28 }, value) < 0) throw new ArgumentOutOfRangeException(nameof(value), "a season is 7, 14 or 28 days");
+                _seasonDays = value;
+                Write("seasons.days", value.ToString());
+            }
         }
 
         private string Read(string file)

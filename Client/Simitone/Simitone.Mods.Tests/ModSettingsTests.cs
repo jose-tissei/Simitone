@@ -44,5 +44,19 @@ namespace Simitone.Mods.Tests
             Assert.True(settings.FullMenu);
             Assert.True(settings.DayTheme);
         }
+
+        [Fact, Trait("Req", "SEAS-06")]
+        public void SeasonsAreOnForSevenDaysUntilChanged()
+        {
+            var settings = new ModSettings(_folder);
+            Assert.True(settings.Seasons);
+            Assert.Equal(7, settings.SeasonDays);
+            settings.Seasons = false;
+            settings.SeasonDays = 28;
+            var again = new ModSettings(_folder);
+            Assert.False(again.Seasons);
+            Assert.Equal(28, again.SeasonDays);
+            Assert.Throws<ArgumentOutOfRangeException>(() => settings.SeasonDays = 10);
+        }
     }
 }

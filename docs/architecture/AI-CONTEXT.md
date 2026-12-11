@@ -32,7 +32,7 @@ Launch flags (`Program.cs`): `-testhook` (test pipe, opens behind other windows)
 |---|---|
 | `Client/Simitone/Simitone.Windows` | launcher (`Program.cs` registers the modules), game locator, `TestHook/GameControl.cs` |
 | `Client/Simitone/Simitone.Client` | screens, panels, lot control |
-| `Client/Simitone/Simitone.Mods` | `ModHost` (modules, fault isolation, typed hooks), `PageHost`; `Pie/`, `Pages/`, `Conversations/`, `Devices/` (Sims switch off TV and radio) |
+| `Client/Simitone/Simitone.Mods` | `ModHost` (modules, fault isolation, typed hooks), `PageHost`; `Pie/`, `Pages/`, `Conversations/`, `Devices/` (Sims switch off TV and radio), `Seasons/` (calendar + forecast; spec in `.specs/features/seasons`) |
 | `Client/Simitone/Simitone.Conversations` | pure logic (no game types) in `Logic/`, the line bank in `bank/` |
 | `Client/Simitone/Simitone.HtmlUi` | HTML + CSS engine; the pages are in `Tools/HtmlUi/ui` and are copied into `Content/ui` |
 | `Client/Simitone/Simitone.{Tests,Mods.Tests,VmTests}`, `Tools/{Build,Conversations,SpriteCards}.Tests` | tests |

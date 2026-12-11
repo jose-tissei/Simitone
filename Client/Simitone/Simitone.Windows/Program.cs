@@ -190,7 +190,9 @@ namespace Simitone.Windows
             host.Register(new Simitone.Mods.Pie.PieModule(settings));
             var switchOff = new Simitone.Mods.Devices.SwitchOffModule(settings);
             host.Register(switchOff);
-            host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff));
+            var seasons = new Simitone.Mods.Seasons.SeasonsModule(settings, FSOEnvironment.UserDir);
+            host.Register(seasons);
+            host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }
 

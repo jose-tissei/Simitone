@@ -249,3 +249,6 @@ Client/Simitone/TS1.Scripts
 # conversation simulator: your own scenarios and baselines
 Tools/ConversationSim/scenarios/
 Tools/ConversationSim/baselines/
+
+# third-party files kept locally, never committed
+/.local/
