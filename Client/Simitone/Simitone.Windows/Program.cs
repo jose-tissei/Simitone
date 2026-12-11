@@ -188,7 +188,9 @@ namespace Simitone.Windows
             var conversations = new Simitone.Mods.Conversations.ConversationsModule(FSOEnvironment.UserDir, server: new Simitone.Mods.Conversations.LayaServer(), settings: settings);
             host.Register(conversations);
             host.Register(new Simitone.Mods.Pie.PieModule(settings));
-            host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations));
+            var switchOff = new Simitone.Mods.Devices.SwitchOffModule(settings);
+            host.Register(switchOff);
+            host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff));
             host.Start();
         }
 

@@ -11,12 +11,14 @@ namespace Simitone.Mods
         private readonly string _folder;
         private bool _fullMenu;
         private bool _dayTheme;
+        private bool _switchOff;
 
         public ModSettings(string folder = null)
         {
             _folder = folder;
             _fullMenu = Read("conversations.menu") == "full";
             _dayTheme = Read("conversations.theme") == "day";
+            _switchOff = Read("switchoff") != "off";
         }
 
         /// <summary>The pie shows the game's list as it is, instead of the grouped one (PIE-04).</summary>
@@ -30,6 +32,13 @@ namespace Simitone.Mods
         {
             get => _dayTheme;
             set { _dayTheme = value; Write("conversations.theme", value ? "day" : "night"); }
+        }
+
+        /// <summary>Sims switch off the TV or the radio when they are done with it.</summary>
+        public bool SwitchOff
+        {
+            get => _switchOff;
+            set { _switchOff = value; Write("switchoff", value ? "on" : "off"); }
         }
 
         private string Read(string file)

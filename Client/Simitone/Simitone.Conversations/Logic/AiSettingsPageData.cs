@@ -7,7 +7,7 @@ namespace Simitone.Conversations
     public static class AiSettingsPageData
     {
         // layaState: "up", "paused" or "off"
-        public static Dictionary<string, object> Build(bool convo, bool gossip, bool simpleMenu, bool day, string layaState, string viewMode = "", bool aa = false, bool light = false, bool hasView = false, bool hasAi = true)
+        public static Dictionary<string, object> Build(bool convo, bool gossip, bool simpleMenu, bool day, string layaState, string viewMode = "", bool aa = false, bool light = false, bool hasView = false, bool hasAi = true, bool? switchOff = null)
         {
             string text = layaState == "up" ? "Running: Sims can think about what to say"
                 : layaState == "paused" ? "Paused: Sims use the built-in lines for now"
@@ -17,6 +17,7 @@ namespace Simitone.Conversations
                 { "convo", convo }, { "gossip", gossip }, { "simple", simpleMenu }, { "day", day },
                 { "layaUp", layaState == "up" }, { "layaText", text },
                 { "hasView", hasView }, { "hasAi", hasAi }, { "aa", aa }, { "light", light },
+                { "hasSwitchOff", switchOff != null }, { "switchOff", switchOff == true },
                 { "tiles", ViewTiles.Select(t => (object)new Dictionary<string, object> { { "id", t[0] }, { "label", t[1] }, { "icon", t[2] }, { "on", t[0] == viewMode } }).ToList() },
             };
         }
@@ -42,6 +43,7 @@ namespace Simitone.Conversations
                 case "toggle-theme": return "theme";
                 case "toggle-aa": return "aa";
                 case "toggle-light": return "light";
+                case "toggle-switchoff": return "switchoff";
                 case "save": case "hood": case "reload": case "quit": return action;
                 default: return null;
             }

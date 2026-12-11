@@ -66,6 +66,12 @@
         <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Day theme</span><span class="sub">Light panels instead of dark ones. Balloons and menus stay dark.</span></div>
         <!--#if day--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
       </div>
+      <!--#if hasSwitchOff-->
+      <div class="orow" data-action="toggle-switchoff">
+        <div style="flex-direction: column; flex-grow: 1; flex-shrink: 1;"><span>Switch things off</span><span class="sub">Sims turn off the TV or radio when they are done.</span></div>
+        <!--#if switchOff--><div class="sw on"><span class="swt">On</span><div class="knob"></div></div><!--#else--><div class="sw"><div class="knob"></div><span class="swt">Off</span></div><!--/if-->
+      </div>
+      <!--/if-->
     </div>
   </div>
 

@@ -18,6 +18,7 @@ namespace Simitone.Mods.Tests
             var settings = new ModSettings(_folder);
             Assert.False(settings.FullMenu);
             Assert.False(settings.DayTheme);
+            Assert.True(settings.SwitchOff);
         }
 
         [Fact]
@@ -26,10 +27,12 @@ namespace Simitone.Mods.Tests
             var settings = new ModSettings(_folder);
             settings.FullMenu = true;
             settings.DayTheme = true;
+            settings.SwitchOff = false;
 
             var again = new ModSettings(_folder);
             Assert.True(again.FullMenu);
             Assert.True(again.DayTheme);
+            Assert.False(again.SwitchOff);
         }
 
         [Fact]

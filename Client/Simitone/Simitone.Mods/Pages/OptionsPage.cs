@@ -3,6 +3,7 @@ using FSO.Client.UI.Framework;
 using Simitone.Client.UI.Screens;
 using Simitone.Conversations;
 using Simitone.Mods.Conversations;
+using Simitone.Mods.Devices;
 
 namespace Simitone.Mods.Pages
 {
@@ -20,12 +21,15 @@ namespace Simitone.Mods.Pages
 
         private readonly ConversationsModule _conversations;
 
+        private readonly SwitchOffModule _switchOff;
+
         public override bool PausesGame => true;
 
-        public OptionsPage(ModContext context, ModSettings settings, ConversationsModule conversations) : base(context, Page)
+        public OptionsPage(ModContext context, ModSettings settings, ConversationsModule conversations, SwitchOffModule switchOff) : base(context, Page)
         {
             _settings = settings;
             _conversations = conversations;
+            _switchOff = switchOff;
         }
 
         public override void Attach()
@@ -41,9 +45,10 @@ namespace Simitone.Mods.Pages
             var convo = ai && _conversations.Enabled;
             var gossip = ai && _conversations.GossipEnabled;
             var laya = ai ? _conversations.LayaState : "off";
-            var data = AiSettingsPageData.Build(convo, gossip, !_settings.FullMenu, _settings.DayTheme, laya, hasAi: ai);
+            var data = AiSettingsPageData.Build(convo, gossip, !_settings.FullMenu, _settings.DayTheme, laya, hasAi: ai,
+                switchOff: _switchOff?.Running == true ? _settings.SwitchOff : (bool?)null);
             Surface.Theme = _settings.DayTheme ? "day" : "night";
-            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai);
+            Surface.SetData(data, Surface.Theme + _settings.FullMenu + convo + gossip + laya + ai + _settings.SwitchOff);
             Surface.Invalidate();
         }
 
@@ -59,6 +64,7 @@ namespace Simitone.Mods.Pages
                 case "convo": _conversations.Enabled = !_conversations.Enabled; Refresh(); break;
                 case "gossip": _conversations.GossipEnabled = !_conversations.GossipEnabled; Refresh(); break;
                 case "menu": _settings.FullMenu = !_settings.FullMenu; Refresh(); break;
+                case "switchoff": _settings.SwitchOff = !_settings.SwitchOff; Refresh(); break;
                 case "theme": _settings.DayTheme = !_settings.DayTheme; Refresh(); break;
                 // these hand over to the game, which asks "save first?" itself, so the page closes first
                 case "save": HandOver(screen => screen.Save()); break;
