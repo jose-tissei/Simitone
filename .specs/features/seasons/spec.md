@@ -92,3 +92,13 @@ Options dialog is taller to fit. Objects (station, snowmen, spells) wait for a w
 The snow is kept per house in `seasons.json` and is there again when the lot loads.
 
 Not done: snow on roofs, paths and objects (roofs and objects are textured; the shader multiplies, so it cannot whiten them without new art); sound.
+
+## Phase 3b: the weather must never trap a Sim (SEAS-12)
+
+Found when the user could not leave Magic Town: the effects of phase 3 hit everyone on the lot (visitors, neighbours, the
+folk of Magic Town) and on every kind of lot, and an ill Sim lost energy without end, so a Sim with no bed could pass out
+again and again and stop answering (pie menu, Hole in the Ground).
+
+| ID | Requirement |
+|---|---|
+| SEAS-12 | The weather effects SHALL touch only the members of the player's household, and only on home lots (not Downtown 21-31, Vacation 40-49, Studio Town 81-90, Magic Town 90-99). They SHALL never lower Energy below 25 or Comfort below -60. |

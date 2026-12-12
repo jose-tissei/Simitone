@@ -18,6 +18,9 @@ namespace Simitone.Mods.Sky
         private readonly ModSettings _settings;
         private readonly WeatherModule _weather;
         private readonly SeasonsModule _seasons;
+        // the weather wears at most this far down: a cold never makes a Sim pass out or sulk for good
+        public const int EnergyFloor = 25, ComfortFloor = -60;
+
         private readonly Dictionary<short, Exposure> _sims = new();
         private ModContext _context;
         private VM _vm;
@@ -62,10 +65,15 @@ namespace Simitone.Mods.Sky
             var now = _weather.Current ?? new Conditions(Weather.Clear, 20);
             var data = vm.Context.Architecture?.RoomData;
             var comfort = _ticks++ % Exposure.ComfortEvery == 0;
+            // only on the player's own lot, and only the household: neighbours, visitors and the folk of Magic Town,
+            // Downtown, Vacation or Studio Town are not touched (their lots have their own sky)
+            if (!HomeLot(vm.GetGlobalValue(10))) { if (_sims.Count > 0) _sims.Clear(); return; }
+            var family = vm.TS1State?.CurrentFamily?.ChunkID;
 
             foreach (var sim in vm.Entities.OfType<VMAvatar>())
             {
                 if (sim.Dead || sim.Position == LotTilePos.OUT_OF_WORLD || sim.IsPet) continue;
+                if (family == null || sim.GetPersonData(VMPersonDataVariable.TS1FamilyNumber) != family) { _sims.Remove(sim.ObjectID); continue; }
                 var room = vm.Context.GetObjectRoom(sim);
                 var outdoors = room == 0 || data == null || room >= data.Count || data[room].IsOutside;
                 _sims.TryGetValue(sim.ObjectID, out var e);
@@ -78,12 +86,22 @@ namespace Simitone.Mods.Sky
 
                 if (!comfort) continue;
                 var loss = e.ComfortLoss(outdoors, now);
-                if (loss > 0) Add(sim, VMMotive.Comfort, -loss);
-                if (e.Ill > 0) Add(sim, VMMotive.Energy, -1);
+                if (loss > 0) Add(sim, VMMotive.Comfort, -loss, ComfortFloor);
+                if (e.Ill > 0) Add(sim, VMMotive.Energy, -1, EnergyFloor);
             }
         }
 
-        private static void Add(VMAvatar sim, VMMotive motive, int delta) =>
-            sim.SetMotiveData(motive, (short)Math.Clamp(sim.GetMotiveData(motive) + delta, -100, 100));
+        /// <summary>The lots of the neighbourhood where a family lives; the special lots (downtown, vacation, studio, magic) are not.</summary>
+        public static bool HomeLot(int house) => !(house >= 21 && house <= 31 || house >= 40 && house <= 49 || house >= 81 && house <= 99);
+
+        /// <summary>A motive lowered by delta, but never below the floor (one already lower than that is left as it is).</summary>
+        public static int Lowered(int now, int delta, int floor) => Math.Clamp(now + delta, Math.Min(now, floor), 100);
+
+        private static void Add(VMAvatar sim, VMMotive motive, int delta, int floor)
+        {
+            var now = sim.GetMotiveData(motive);
+            var next = Lowered(now, delta, floor);
+            if (next != now) sim.SetMotiveData(motive, (short)next);
+        }
     }
 }
