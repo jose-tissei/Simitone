@@ -42,6 +42,11 @@ namespace Simitone.Mods.Sky
         /// <summary>The snow on the lawn, 0..1 (also handed to the world's terrain).</summary>
         public SnowCover Snow { get; } = new SnowCover();
 
+        /// <summary>The weather and temperature now, with or without drawing it: the forced one in tests, else the forecast's.</summary>
+        public Conditions? Current => Force is Weather forced
+            ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10)
+            : _seasons?.Today != null ? _seasons.Now : null;
+
         public void Start(ModContext context)
         {
             Running = true;
@@ -70,7 +75,7 @@ namespace Simitone.Mods.Sky
                 }
                 else if (++_ticks % 300 == 0) _seasons.RememberSnow(_house, Snow.Amount);
             }
-            var now = Force is Weather forced ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10) : (_settings.ShowWeather ? _seasons?.Now : null);
+            var now = Force != null || _settings.ShowWeather ? Current : null;
             Snow.Update(1f / 30f, now?.Weather ?? Weather.Clear, now?.Celsius ?? 10);
             FSO.LotView.Components.TerrainComponent.SnowCover = Snow.Amount;
         }

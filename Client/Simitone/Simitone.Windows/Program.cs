@@ -69,7 +69,7 @@ namespace Simitone.Windows
                     {
                         GlobalSettings.Default.LanguageCode = byte.Parse(cmd.Substring(4));
                     }
-                    else if (cmd.StartsWith("weather")) testWeather = cmd.Substring(7); // with -testhook: this weather, e.g. -weatherrain
+                    else if (cmd.StartsWith("weather")) testWeather = cmd.Substring(7); // with -testhook: this weather, e.g. -weatherrain (default clear, so the e2e runs do not depend on the forecast)
                     else if (cmd.StartsWith("hz")) GlobalSettings.Default.TargetRefreshRate = int.Parse(cmd.Substring(2));
                     else
                     {
@@ -147,7 +147,7 @@ namespace Simitone.Windows
                 // .iff objects dropped in Documents/Simitone/Objects are loaded like the game's own Downloads
                 Directory.CreateDirectory(Path.Combine(FSOEnvironment.UserDir, "Objects"));
                 FSO.Content.Content.ModObjectsDir = Path.Combine(FSOEnvironment.UserDir, "Objects/").Replace('\\', '/');
-                StartMods(testHook && testFault, testHook && testProbe, testHook && testPage, testHook ? testWeather : null);
+                StartMods(testHook && testFault, testHook && testProbe, testHook && testPage, testHook ? (testWeather ?? "clear") : null);
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;
                 FSOEnvironment.GameThread = Thread.CurrentThread;

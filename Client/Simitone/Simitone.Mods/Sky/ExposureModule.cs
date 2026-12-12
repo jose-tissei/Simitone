@@ -50,12 +50,6 @@ namespace Simitone.Mods.Sky
             _vm = null;
         }
 
-        private Conditions? Now()
-        {
-            if (_weather.Showing is not Weather weather) return null;
-            return new Conditions(weather, _seasons?.Now?.Celsius ?? 10);
-        }
-
         private void OnTick(VM vm)
         {
             if (vm == null || !vm.Ready) return;
@@ -65,7 +59,7 @@ namespace Simitone.Mods.Sky
                 _vm = vm;
             }
             if (!_settings.WeatherEffects) { if (_sims.Count > 0) _sims.Clear(); return; }
-            var now = Now() ?? new Conditions(Weather.Clear, 20);
+            var now = _weather.Current ?? new Conditions(Weather.Clear, 20);
             var data = vm.Context.Architecture?.RoomData;
             var comfort = _ticks++ % Exposure.ComfortEvery == 0;
 

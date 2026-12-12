@@ -7,7 +7,7 @@ namespace Simitone.Mods.Sky
     /// a long soaking in the cold. Pure arithmetic; the module applies it to the Sims.</summary>
     public struct Exposure
     {
-        public const int Soaked = 600, MaxWet = 1000, IllTicks = 4500, ComfortEvery = 30;
+        public const int Soaked = 600, MaxWet = 1000, IllTicks = 4500, ComfortEvery = 150; // about every 5 seconds: a soaked Sim wears down a few times faster than comfort fades by itself
 
         /// <summary>0 dry .. 1000 dripping.</summary>
         public int Wet;
