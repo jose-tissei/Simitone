@@ -36,6 +36,11 @@ namespace Simitone.Mods
         /// </summary>
         public void SkipRoutines(uint objectGuid, ushort[] routines, Func<bool> when) =>
             _host.Skips.Add((_module, objectGuid, new HashSet<ushort>(routines), when));
+        /// <summary>
+        /// A routine a script can call: when SimAntics reaches a call to this number (see <see cref="Objects.ModRoutines"/>)
+        /// the handler runs with the calling frame (Caller is the Sim, Callee the object) and the call ends as true.
+        /// </summary>
+        public void Routine(ushort number, Action<VMStackFrame> handler) => _host.Routines.Add((_module, number, handler));
         /// <summary>Change an interaction list: (list, target, vm, caller). Each handler sees the previous one's result.</summary>
         public void PieMenuBuilt(Func<List<VMPieMenuInteraction>, VMEntity, VM, VMEntity, List<VMPieMenuInteraction>> handler) =>
             _host.PieMenus.Add((_module, handler));

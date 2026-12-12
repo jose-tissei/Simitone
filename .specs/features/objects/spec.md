@@ -1,6 +1,6 @@
 # New objects from a folder
 
-**Status**: Phase 1 and step 2 done · **Created**: 2026-12-12 · **Scope size**: Large
+**Status**: Phase 1, step 2 and step 3 done · **Created**: 2026-12-12 · **Scope size**: Large
 
 ## Problem
 
@@ -64,3 +64,29 @@ An object is more than an `OBJD`: it needs sprites (`SPR2`/`DGRP`), strings (`ST
 
 The Four Seasons objects themselves cannot be used as shipped: their behaviour is written against the mod's own hooks and
 patched globals (`.local` only, not committed, licence unstated).
+
+## Step 3: the object kit (done)
+
+`Simitone.Mods/Objects/ObjectKit.cs` builds the bytes of an object file from an `ObjectSpec` (GUID, name, price, a picture as
+RGBA, a placement, and a list of interactions). No art tool and no FSO internals needed by the mod author.
+
+| ID | Requirement |
+|---|---|
+| OBJ-04 | WHEN a mod builds an object with `ObjectKit` and drops the bytes in `Documents\Simitone\Objects` THEN it SHALL be placeable, SHALL show each interaction in its pie menu, and picking one SHALL run the C# routine the module registered for it, with the Sim as caller and the object as callee. |
+
+How it works:
+- The file is an ordinary TS1 object: `OBJD`, `PALT`, `SPR2` (three zooms, one frame each, written by our own small encoder
+  because the engine's sprite writer needs a decoded palette), `DGRP` (4 directions x 3 zooms), `TTAB` + `TTAs` (the menu),
+  one `BHAV` per interaction, and an Init `BHAV` that sets the object's placement flags and "allowed heights".
+- Each interaction's `BHAV` is a single call to routine number 4000..4095 (`ModRoutines`). Nobody defines those numbers;
+  the host's `SubroutineSkipped` hook sees the call before the engine looks it up, runs the handler registered with
+  `ModHooks.Routine(number, frame => ...)` and ends the call as true. No reflection, no patching.
+- Found the hard way: a new object is unplaceable until its Init sets placement flags (`NotAllowedOnTerrain`, then
+  `CantPlaceOnSlope`) and allowed heights (`HeightNotAllowed`). The kit does that, default floor + lawn + slope.
+
+Tests: `ObjectKitTests` (read the file back: object, menu strings, one BHAV per interaction, the picture pixel for pixel at
+every zoom, refusal of a bad description, a picture with more than 255 colours) and `ObjectKitVmTests` (place it in a lot,
+see "Look" and "Poke", queue "Poke", the right routine runs once).
+
+Still to do: a routine cannot answer false (the call always ends true); graphics are one flat sprite (no z depth or shadow);
+the kit objects have no autonomy (nothing makes Sims use them by themselves). Step 4, the weather station, is next.

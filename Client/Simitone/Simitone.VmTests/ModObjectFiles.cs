@@ -1,6 +1,7 @@
 using System.IO;
 using FSO.Files.Formats.IFF;
 using FSO.Files.Formats.IFF.Chunks;
+using Simitone.Mods.Objects;
 
 namespace Simitone.VmTests
 {
@@ -17,6 +18,22 @@ namespace Simitone.VmTests
             Directory.CreateDirectory(Path.Combine(folder, "sub"));
             Write(Path.Combine(folder, "sub", "imposter.iff"), TvGuid, "Imposter");
             File.WriteAllText(Path.Combine(folder, "notes.txt"), "not an object");
+            File.WriteAllBytes(Path.Combine(folder, "kit.iff"), ObjectKit.Build(KitSpec()));
+        }
+
+        /// <summary>An object made by the kit: a 16 x 16 green square with two interactions into mod routines.</summary>
+        public const uint KitGuid = 0x5E570020;
+        public const ushort LookRoutine = ModRoutines.First + 10;
+        public const ushort PokeRoutine = ModRoutines.First + 11;
+
+        public static ObjectSpec KitSpec()
+        {
+            var rgba = new byte[16 * 16 * 4];
+            for (var i = 0; i < 256; i++) { rgba[i * 4 + 1] = 160; rgba[i * 4 + 3] = 255; }
+            var spec = new ObjectSpec { Guid = KitGuid, Name = "Kit Square", Price = 40, Width = 16, Height = 16, Rgba = rgba };
+            spec.Interactions.Add(new KitInteraction { Label = "Look", Routine = LookRoutine });
+            spec.Interactions.Add(new KitInteraction { Label = "Poke", Routine = PokeRoutine });
+            return spec;
         }
 
         private static void Write(string path, uint guid, string name)

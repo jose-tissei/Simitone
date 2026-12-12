@@ -13,6 +13,7 @@ namespace Simitone.Mods
         internal readonly List<(IModule Module, Action<VMContext> Handler)> Contexts = new();
         internal readonly List<(IModule Module, Action<VMStackFrame, ushort> Handler)> Subroutines = new();
         internal readonly List<(IModule Module, uint Guid, HashSet<ushort> Routines, Func<bool> When)> Skips = new();
+        internal readonly List<(IModule Module, ushort Number, Action<VMStackFrame> Handler)> Routines = new();
         internal readonly List<(IModule Module, Func<List<VMPieMenuInteraction>, VMEntity, VM, VMEntity, List<VMPieMenuInteraction>> Handler)> PieMenus = new();
 
         private void Wire()
@@ -20,7 +21,7 @@ namespace Simitone.Mods
             if (Ticks.Count > 0) VMHooks.Tick += OnTick;
             if (Contexts.Count > 0) VMHooks.ContextReady += OnContextReady;
             if (Subroutines.Count > 0) VMHooks.SubroutineCalled += OnSubroutine;
-            if (Skips.Count > 0) VMHooks.SubroutineSkipped = OnSkip;
+            if (Skips.Count > 0 || Routines.Count > 0) VMHooks.SubroutineSkipped = OnSkip;
             if (PieMenus.Count > 0) VMHooks.PieMenuBuilt += OnPieMenu;
             WireUI();
         }
@@ -37,6 +38,7 @@ namespace Simitone.Mods
             Contexts.Clear();
             Subroutines.Clear();
             Skips.Clear();
+            Routines.Clear();
             PieMenus.Clear();
         }
 
@@ -53,6 +55,17 @@ namespace Simitone.Mods
         // very frequent: the object and routine are compared before anything else is done
         internal bool OnSkip(VMStackFrame frame, ushort routine)
         {
+            if (routine >= Objects.ModRoutines.First && routine <= Objects.ModRoutines.Last)
+            {
+                var called = false;
+                foreach (var (module, number, handler) in Routines)
+                {
+                    if (number != routine) continue;
+                    called = true;
+                    Dispatch(module, () => handler(frame));
+                }
+                if (called) return true;
+            }
             var guid = frame.Callee?.Object.OBJ.GUID;
             foreach (var (module, objectGuid, routines, when) in Skips)
             {
