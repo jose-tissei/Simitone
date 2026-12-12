@@ -23,8 +23,12 @@ function PixelDiff([string]$a, [string]$b) {
 }
 # screen point of a Sim or object, or $null
 function Locate([string]$what) {
-    $r = Ask locate $what
-    if ($r -match '^(?:ok )?(\d+) (\d+) hits=') { return @([int]$Matches[1], [int]$Matches[2]) }
+    # a Sim can be mid-step or off the visible part of the lot for a moment: look a few times before giving up
+    for ($try = 1; $try -le 4; $try++) {
+        $r = Ask locate $what
+        if ($r -match '^(?:ok )?(d+) (d+) hits=') { return @([int]$Matches[1], [int]$Matches[2]) }
+        if ($try -lt 4) { Start-Sleep -Milliseconds 700 }
+    }
     Write-Host "        locate $what -> $r"; return $null
 }
 
