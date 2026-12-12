@@ -84,13 +84,8 @@ namespace Simitone.Mods.Pages
         }
 
         // e.g. "Today: night Fog 8°, morning Rain 12°, afternoon Cloudy 15°, evening Clear 11°"
-        private string ForecastText(int daysAhead)
-        {
-            if (_seasons?.Today == null || !_settings.Seasons) return "";
-            var parts = new[] { DayPart.Night, DayPart.Morning, DayPart.Afternoon, DayPart.Evening };
-            return (daysAhead == 0 ? "Today: " : "Tomorrow: ") + string.Join(", ", parts.Select(p =>
-                _seasons.Forecast(daysAhead, p) is Conditions c ? $"{p.ToString().ToLowerInvariant()} {c.Weather} {c.Celsius}°" : ""));
-        }
+        private string ForecastText(int daysAhead) =>
+            _settings.Seasons ? Simitone.Mods.Seasons.ForecastText.Describe(_seasons, daysAhead) : "";
 
         // e.g. "Monday, Spring day 3: Rain, 12 °C"
         private string SeasonText() => _seasons?.Today is CalendarDay day && _settings.Seasons

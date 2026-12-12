@@ -42,6 +42,7 @@ namespace Simitone.Mods.Objects
     {
         public const ushort ObjectChunk = 0x80;
         private const ushort PrivateBhav = 0x1000;
+        private const byte ZNear = 150; // depth of the flat sprite; the game's own sprites run from about 120 to 210, 255 is nothing
         private const ushort InitBhav = 0x1100;
         private const ushort ExpressionOpcode = 2; // the SimAntics primitive that sets a value
         private const int PlacementFlagsData = 42; // "placement flags" in the object's own data
@@ -77,7 +78,7 @@ namespace Simitone.Mods.Objects
                 },
             });
 
-            // the picture: one palette, one sprite per zoom (full, half, quarter), the same for the four directions
+            // the picture: one palette, one sprite per zoom (frame 0 full, 1 half, 2 quarter; in DGRPs zoom 3 is the near one), the same for the four directions
             var palette = Palette(spec.Rgba, out var map);
             iff.AddChunk(new PALT { ChunkID = ObjectChunk, Colors = palette, ChunkProcessed = true });
             var frames = new List<byte[]>();
@@ -95,7 +96,7 @@ namespace Simitone.Mods.Objects
                 for (uint zoom = 1; zoom <= 3; zoom++)
                 {
                     var image = new DGRPImage(dgrp) { Direction = direction, Zoom = zoom };
-                    image.Sprites = new[] { new DGRPSprite(dgrp) { SpriteID = ObjectChunk, SpriteFrameIndex = zoom - 1 } };
+                    image.Sprites = new[] { new DGRPSprite(dgrp) { SpriteID = ObjectChunk, SpriteFrameIndex = 3 - zoom } };
                     images.Add(image);
                 }
             dgrp.Images = images.ToArray();
@@ -220,7 +221,7 @@ namespace Simitone.Mods.Objects
                     var count = cursor - start;
                     Add(row, (ushort)((opaque ? 1 : 3) << 13 | count));
                     if (opaque)
-                        for (var x = start; x < cursor; x++) { row.Add(128); row.Add(pixels[x]); }
+                        for (var x = start; x < cursor; x++) { row.Add(ZNear); row.Add(pixels[x]); }
                 }
                 io.WriteUInt16((ushort)(row.Count + 2));
                 io.WriteBytes(row.ToArray());

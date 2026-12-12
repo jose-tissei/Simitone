@@ -1,6 +1,6 @@
 # New objects from a folder
 
-**Status**: Phase 1, step 2 and step 3 done · **Created**: 2026-12-12 · **Scope size**: Large
+**Status**: Phase 1, steps 2, 3 and 4 done · **Created**: 2026-12-12 · **Scope size**: Large
 
 ## Problem
 
@@ -90,3 +90,25 @@ see "Look" and "Poke", queue "Poke", the right routine runs once).
 
 Still to do: a routine cannot answer false (the call always ends true); graphics are one flat sprite (no z depth or shadow);
 the kit objects have no autonomy (nothing makes Sims use them by themselves). Step 4, the weather station, is next.
+
+## Step 4: the weather station (done, first version)
+
+`Seasons/WeatherStation.cs`: a buyable object (§250, decorative) made with the kit, no file of the Four Seasons mod.
+At start the app writes `simitone-weather-station.iff` into `Documents\Simitone\Objects` (before the content loads), so it
+shows in the buy catalog. Its pie menu has "Forecast: today" and "Forecast: tomorrow"; each runs a module routine that
+shows the home's forecast in a message box (`Notice`), the same text as the Options page (`ForecastText`).
+
+| ID | Requirement |
+|---|---|
+| OBJ-05 | The weather station SHALL be in the buy catalog and, when a Sim picks a forecast entry, SHALL show that day's forecast (four parts of the day, as on the Options page), or say there is none when seasons are off. |
+
+Test: `WeatherStationTests` (catalog entry; both entries queued and answered with the right text).
+
+Seen in the real game (`simtool put 5E570100 <sim>`, a new test-hook verb that puts an object next to a Sim): the object
+stands on the lawn as a post with a white dome and a blue band. Things learned from looking:
+- In a DGRP, zoom 3 is the near view, so frame 0 (the biggest) belongs to zoom 3 and the quarter-size frame to zoom 1.
+  The first version had it the other way round and showed a 12 px speck.
+- The game's own sprites have z between about 120 and 210; the kit uses 150 flat.
+
+Not done: the reward at 10 Logic + 10 Mechanical (the station is simply for sale), and the station does not change the
+weather (the Four Seasons one does; here the forecast is the calendar's, so there is nothing to set).

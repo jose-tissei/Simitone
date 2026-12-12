@@ -201,6 +201,9 @@ namespace Simitone.Windows
             if (testWeather != null) weather.Force = System.Enum.Parse<Simitone.Mods.Seasons.Weather>(testWeather, true);
             host.Register(weather);
             host.Register(new Simitone.Mods.Sky.ExposureModule(settings, weather, seasons));
+            // an object made with the object kit: written into the mod objects folder before the content loads
+            Simitone.Mods.Seasons.WeatherStation.Install(Path.Combine(FSOEnvironment.UserDir, "Objects"));
+            host.Register(new Simitone.Mods.Seasons.WeatherStation(seasons));
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }

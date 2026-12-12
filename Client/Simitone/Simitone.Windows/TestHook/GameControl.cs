@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "attr", "persona", "setrel", "motives", "focus", "aa", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "put", "attr", "persona", "setrel", "motives", "focus", "aa", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -107,6 +107,23 @@ public static class GameControl
                 var best = hits.OrderBy(h => (h.X - cx) * (h.X - cx) + (h.Y - cy) * (h.Y - cy)).First();
                 return "ok " + best.X + " " + best.Y + " hits=" + hits.Count;
             }
+            case "put":
+                // put <guid hex> [<sim>]: create the object on a free tile near a Sim (default: the first one), for looking at it
+                var guid = Convert.ToUInt32(p[1], 16);
+                var near = p.Length > 2 ? Find(vm, p[2]) : vm.Entities.OfType<VMAvatar>().First(a => !a.IsPet);
+                var made = vm.Context.CreateObjectInstance(guid, FSO.LotView.Model.LotTilePos.OUT_OF_WORLD, FSO.LotView.Model.Direction.NORTH);
+                if (made == null) throw new Exception("no object with that GUID");
+                for (var r = 1; r < 12; r++)
+                    for (var dx = -r; dx <= r; dx++)
+                        for (var dy = -r; dy <= r; dy++)
+                        {
+                            var at = FSO.LotView.Model.LotTilePos.FromBigTile((short)(near.Position.TileX + dx), (short)(near.Position.TileY + dy), near.Position.Level);
+                            if (vm.Context.GetRoomAt(at) != vm.Context.GetRoomAt(near.Position)) continue;
+                            if (made.ChangePosition(at, FSO.LotView.Model.Direction.SOUTH, vm.Context, VMPlaceRequestFlags.Default).Status == VMPlacementError.Success)
+                                return "ok " + made.BaseObject.ObjectID + " at " + at.TileX + "," + at.TileY;
+                        }
+                return "error nowhere to put it";
+
             case "objs":
                 // objs [filter]: objects on the lot (not Sims) whose name contains the filter, with their first attributes
                 var flt = p.Length > 1 ? p[1] : "";
