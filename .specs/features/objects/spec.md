@@ -1,6 +1,6 @@
 # New objects from a folder
 
-**Status**: Phase 1 done · **Created**: 2026-12-12 · **Scope size**: Large
+**Status**: Phase 1 and step 2 done · **Created**: 2026-12-12 · **Scope size**: Large
 
 ## Problem
 
@@ -29,6 +29,26 @@ How: `Content.ModObjectsDir` (a static the app sets at start) is scanned after t
 `FileProvider`. `TS1ObjectProvider` treats them as stand-alone files and sorts them after the game's. Test: the VM
 fixture writes two tiny object files (made with FSO's own IFF writer) and checks the catalog, creating the object, and
 that a clash with the TV is skipped.
+
+## Step 2 result: real object files from Four Seasons (tried locally, nothing committed)
+
+The five `.iff` files of the mod were put in the folder (VM test fixture: `SIMITONE_EXTRA_OBJECTS=<folder>` copies the
+`.iff` files of a folder into the mod objects folder). All five are read and can be created in a lot, with no change
+to the engine:
+
+| File | What it is |
+|---|---|
+| `TS1WeatherStation.iff` | A real buyable object: 176 graphics, price §10000, 240 BHAVs, a pie menu of 44 entries (rain, thunderstorm, snow, magic rain, hail, blizzard, fog and magic fog each with strengths and "Turn off"; "Seasons/Spring..Winter"; "Days of the week/Monday..Sunday"; "Check qualifications"). It is not in the buy catalog: its flags are 0, the mod hands it out as a reward. |
+| `TS1AutomaticWeatherController.iff` | Invisible controller ("Weather station" SimType, 172 BHAVs); created fine, but running it raises "SimAntics Exception ... suppressed" dialogs: it calls things only the mod's hooks provide. |
+| `TS1RainReactionRelay.iff`, `TS1WinterClothingToken.iff`, `TS1DryingPuddleMarker.iff` | Invisible logic objects (BHAVs only, no graphics). Created fine. |
+
+Placed in house 5, the station shows all 44 entries; every one fails its test tree except "Check qualifications", which
+passes (that is the reward check, and the others need what it grants). Running that entry for 1500 ticks raised no
+dialog. So loading and showing real objects works; making them do something needs the mod's side of the interface
+(the controller object and its flags), which is what the Seasons module is replacing. Two ways on:
+ (a) drive the station's own BHAVs from the Seasons module (set the globals/attributes its tests read), or
+ (b) build our own station with the object kit (step 3) and keep the mod's art out of it.
+(a) uses the mod's files at run time on the user's PC only; (b) is what could be committed.
 
 ## What is still missing (the real work)
 

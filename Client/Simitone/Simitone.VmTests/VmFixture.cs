@@ -57,6 +57,9 @@ namespace Simitone.VmTests
             FSOEnvironment.Enable3D = false;
             Content.Target = FSOEngineMode.TS1;
             ModObjectFiles.Write(Path.Combine(UserDir, "Objects"));
+            // SIMITONE_EXTRA_OBJECTS: also load the .iff files of this folder as mod objects (to try real object files)
+            if (Environment.GetEnvironmentVariable("SIMITONE_EXTRA_OBJECTS") is string extra && Directory.Exists(extra))
+                foreach (var f in Directory.GetFiles(extra, "*.iff")) File.Copy(f, Path.Combine(UserDir, "Objects", Path.GetFileName(f)), true);
             Content.ModObjectsDir = Path.Combine(UserDir, "Objects").Replace(Path.DirectorySeparatorChar, '/') + "/";
             Content.TS1HybridBasePath = sims.Replace(Path.DirectorySeparatorChar, '/').TrimEnd('/') + "/";
             // same order as Simitone's LoadingScreen: VM config (binds the BHAV assembler) before content
