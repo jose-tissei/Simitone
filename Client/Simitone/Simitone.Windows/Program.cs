@@ -144,6 +144,9 @@ namespace Simitone.Windows
                 FSOEnvironment.GFXContentDir = "Content/" + (useDX ? "DX/" : "OGL/");
                 FSOEnvironment.UserDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Simitone/").Replace('\\', '/');
                 Directory.CreateDirectory(FSOEnvironment.UserDir);
+                // .iff objects dropped in Documents/Simitone/Objects are loaded like the game's own Downloads
+                Directory.CreateDirectory(Path.Combine(FSOEnvironment.UserDir, "Objects"));
+                FSO.Content.Content.ModObjectsDir = Path.Combine(FSOEnvironment.UserDir, "Objects/").Replace('\\', '/');
                 StartMods(testHook && testFault, testHook && testProbe, testHook && testPage, testHook ? testWeather : null);
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;

@@ -56,6 +56,8 @@ namespace Simitone.VmTests
             FSOEnvironment.UserDir = UserDir.Replace(Path.DirectorySeparatorChar, '/');
             FSOEnvironment.Enable3D = false;
             Content.Target = FSOEngineMode.TS1;
+            ModObjectFiles.Write(Path.Combine(UserDir, "Objects"));
+            Content.ModObjectsDir = Path.Combine(UserDir, "Objects").Replace(Path.DirectorySeparatorChar, '/') + "/";
             Content.TS1HybridBasePath = sims.Replace(Path.DirectorySeparatorChar, '/').TrimEnd('/') + "/";
             // same order as Simitone's LoadingScreen: VM config (binds the BHAV assembler) before content
             VMContext.InitVMConfig(true);
