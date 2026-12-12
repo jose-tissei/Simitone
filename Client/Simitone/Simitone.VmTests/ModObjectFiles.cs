@@ -20,6 +20,7 @@ namespace Simitone.VmTests
             File.WriteAllText(Path.Combine(folder, "notes.txt"), "not an object");
             File.WriteAllBytes(Path.Combine(folder, "kit.iff"), ObjectKit.Build(KitSpec()));
             Simitone.Mods.Seasons.WeatherStation.Install(folder);
+            Simitone.Mods.Seasons.Snowman.Install(folder);
         }
 
         /// <summary>An object made by the kit: a 16 x 16 green square with two interactions into mod routines.</summary>

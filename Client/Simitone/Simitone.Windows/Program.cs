@@ -204,6 +204,8 @@ namespace Simitone.Windows
             // an object made with the object kit: written into the mod objects folder before the content loads
             Simitone.Mods.Seasons.WeatherStation.Install(Path.Combine(FSOEnvironment.UserDir, "Objects"));
             host.Register(new Simitone.Mods.Seasons.WeatherStation(seasons));
+            Simitone.Mods.Seasons.Snowman.Install(Path.Combine(FSOEnvironment.UserDir, "Objects"));
+            host.Register(new Simitone.Mods.Seasons.Snowman(weather));
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }

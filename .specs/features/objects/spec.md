@@ -1,6 +1,6 @@
 # New objects from a folder
 
-**Status**: Phase 1, steps 2, 3 and 4 done · **Created**: 2026-12-12 · **Scope size**: Large
+**Status**: Phase 1, steps 2 to 5a done · **Created**: 2026-12-12 · **Scope size**: Large
 
 ## Problem
 
@@ -112,3 +112,15 @@ stands on the lawn as a post with a white dome and a blue band. Things learned f
 
 Not done: the reward at 10 Logic + 10 Mechanical (the station is simply for sale), and the station does not change the
 weather (the Four Seasons one does; here the forecast is the calendar's, so there is nothing to set).
+
+## Step 5a: the snowman (done)
+
+`Seasons/Snowman.cs`, written to `Documents\Simitone\Objects` at start like the station. Free (§0), three white balls.
+"Admire" raises the Sim's Fun by 20, "Knock down" removes it, and a snowman melts (is removed, logged) when the lot's snow
+cover (`WeatherModule.Snow`) falls below 2 %, checked every 150 ticks.
+
+| ID | Requirement |
+|---|---|
+| OBJ-06 | A snowman SHALL melt when the lot has no snow, SHALL stay while snow lies, "Admire" SHALL raise a Sim's Fun, and "Knock down" SHALL remove it. |
+
+Not done: Sims do not build snowmen themselves (it is bought like any object), and the two spells.
