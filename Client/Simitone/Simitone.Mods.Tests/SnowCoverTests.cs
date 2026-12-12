@@ -38,6 +38,17 @@ namespace Simitone.Mods.Tests
         }
 
         [Fact]
+        public void TheSnowIsKeptWithTheCalendarAndOldFilesHaveNone()
+        {
+            var calendar = HouseholdCalendar.Begin(100, 7);
+            calendar.Snow = 0.6f;
+            var back = System.Text.Json.JsonSerializer.Deserialize<HouseholdCalendar>(System.Text.Json.JsonSerializer.Serialize(calendar));
+            Assert.Equal(0.6f, back.Snow);
+            var old = System.Text.Json.JsonSerializer.Deserialize<HouseholdCalendar>("{\"SeasonLength\":7,\"Anchor\":1,\"AnchorWeekday\":0,\"WeatherSeed\":3}");
+            Assert.Equal(0f, old.Snow);
+        }
+
+        [Fact]
         public void SummerRainNeverLeavesSnow()
         {
             var s = new SnowCover();

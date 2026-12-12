@@ -57,8 +57,19 @@ namespace Simitone.Mods.Sky
             context.Hooks.LotLeft(_ => Detach());
         }
 
+        private int _house = -1, _ticks;
+
         private void OnTick()
         {
+            if (_seasons != null && _seasons.Today != null && Force == null)
+            {
+                if (_seasons.House != _house)
+                {
+                    _house = _seasons.House;
+                    Snow.Preset(_seasons.SnowOf(_house)); // the lot as it was left
+                }
+                else if (++_ticks % 300 == 0) _seasons.RememberSnow(_house, Snow.Amount);
+            }
             var now = Force is Weather forced ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10) : (_settings.ShowWeather ? _seasons?.Now : null);
             Snow.Update(1f / 30f, now?.Weather ?? Weather.Clear, now?.Celsius ?? 10);
             FSO.LotView.Components.TerrainComponent.SnowCover = Snow.Amount;

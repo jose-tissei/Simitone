@@ -89,4 +89,6 @@ Options dialog is taller to fit. Objects (station, snowmen, spells) wait for a w
 |---|---|
 | SEAS-11 | WHEN it snows (or blizzards) at or below 1 °C THEN snow SHALL build up on the lawn (about a minute of game time of snow to cover it, half that in a blizzard), stay while it freezes, and melt when warmer than 0 °C, three times as fast in rain. The lawn is drawn mixed towards white by that amount, through `TerrainComponent.SnowCover` in the FreeSO submodule. |
 
-Not done: snow on roofs, paths and objects; saving the snow with the lot (it starts bare on loading); sound.
+The snow is kept per house in `seasons.json` and is there again when the lot loads.
+
+Not done: snow on roofs, paths and objects (roofs and objects are textured; the shader multiplies, so it cannot whiten them without new art); sound.

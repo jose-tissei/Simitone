@@ -123,6 +123,18 @@ namespace Simitone.Mods.Seasons
             }
         }
 
+        /// <summary>The snow kept for a house (0 when none was).</summary>
+        public float SnowOf(int house) => CalendarOf(house)?.Snow ?? 0f;
+
+        /// <summary>Keep how much snow lies at a house; written only when it changed noticeably.</summary>
+        public void RememberSnow(int house, float amount)
+        {
+            var calendar = CalendarOf(house);
+            if (calendar == null || System.Math.Abs(calendar.Snow - amount) < 0.02f) return;
+            calendar.Snow = amount;
+            Save();
+        }
+
         private string Path_ => _folder == null ? null : Path.Combine(_folder, "seasons.json");
 
         private Dictionary<int, HouseholdCalendar> Load()

@@ -41,6 +41,8 @@ namespace Simitone.Mods.Seasons
         /// <summary>The weekday (0 = Monday) of the anchor day.</summary>
         public int AnchorWeekday { get; set; }
         public int WeatherSeed { get; set; }
+        /// <summary>How much snow lay on the lawn when last seen, 0..1.</summary>
+        public float Snow { get; set; }
 
         /// <summary>The game's date as a running day number.</summary>
         public static int DayNumber(int year, int month, int dayOfMonth) => (year * 12 + (month - 1)) * 30 + (dayOfMonth - 1);
