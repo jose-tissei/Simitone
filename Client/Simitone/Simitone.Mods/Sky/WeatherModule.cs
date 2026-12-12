@@ -25,14 +25,27 @@ namespace Simitone.Mods.Sky
         public bool Running { get; private set; }
 
         /// <summary>Test aid: this weather whatever the forecast says (also with Seasons off).</summary>
-        public Weather? Force { get; set; }
+        public Weather? Force
+        {
+            get => _force;
+            set
+            {
+                _force = value;
+                if (value == Weather.Snow || value == Weather.Blizzard) Snow.Preset(1); // already lying, so a screenshot can show it
+            }
+        }
+        private Weather? _force;
 
         /// <summary>What is being drawn now, or null for a clear sky.</summary>
         public Weather? Showing => Force ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
 
+        /// <summary>The snow on the lawn, 0..1 (also handed to the world's terrain).</summary>
+        public SnowCover Snow { get; } = new SnowCover();
+
         public void Start(ModContext context)
         {
             Running = true;
+            context.Hooks.Tick((vm, _) => OnTick());
             context.Hooks.LotEntered(screen =>
             {
                 Detach();
@@ -44,8 +57,16 @@ namespace Simitone.Mods.Sky
             context.Hooks.LotLeft(_ => Detach());
         }
 
+        private void OnTick()
+        {
+            var now = Force is Weather forced ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10) : (_settings.ShowWeather ? _seasons?.Now : null);
+            Snow.Update(1f / 30f, now?.Weather ?? Weather.Clear, now?.Celsius ?? 10);
+            FSO.LotView.Components.TerrainComponent.SnowCover = Snow.Amount;
+        }
+
         public void Stop()
         {
+            FSO.LotView.Components.TerrainComponent.SnowCover = 0;
             Detach();
             Running = false;
         }

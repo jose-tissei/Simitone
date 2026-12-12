@@ -82,3 +82,11 @@ game files plus its own `.iff` (a 3 MB weather station for the Legacy build); Si
 catalog from a mod yet, and the mod's files cannot be committed. So phase 4 is cut down to its purpose, seeing the
 forecast: the Seasons row of the Options page now shows today's and tomorrow's weather in four parts of the day. The
 Options dialog is taller to fit. Objects (station, snowmen, spells) wait for a way to add objects.
+
+## Phase 4b requirements (snow on the lawn)
+
+| ID | Requirement |
+|---|---|
+| SEAS-11 | WHEN it snows (or blizzards) at or below 1 °C THEN snow SHALL build up on the lawn (about a minute of game time of snow to cover it, half that in a blizzard), stay while it freezes, and melt when warmer than 0 °C, three times as fast in rain. The lawn is drawn mixed towards white by that amount, through `TerrainComponent.SnowCover` in the FreeSO submodule. |
+
+Not done: snow on roofs, paths and objects; saving the snow with the lot (it starts bare on loading); sound.
