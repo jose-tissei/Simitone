@@ -133,4 +133,6 @@ Not done: Sims do not build snowmen themselves (it is bought like any object).
 |---|---|
 | OBJ-07 | "Call magic mist" SHALL make the lot foggy and "Call magic rain" rainy for three Sim hours, after which the forecast SHALL return. |
 
-Not done: the magical look (tinted mist, coloured rain, rainbow puddles), the ability crystals, natural magical weather in Magic Town.
+The magic shows: the mist turns a rosy violet, the rain falls in drops of six colours and a faint violet tint lies over the lot, easing in and out (`Sky/MagicLook.cs`).
+
+Not done: rainbow puddles, the ability crystals, natural magical weather in Magic Town.

@@ -68,7 +68,7 @@ namespace Simitone.Mods.Sky
             {
                 Detach();
                 _screen = screen;
-                _layer = new WeatherLayer(() => Showing);
+                _layer = new WeatherLayer(() => Showing, () => Spell != null);
                 _layer.Sim.Struck += () => Struck?.Invoke();
                 screen.AddBefore(_layer, screen.Frontend); // above the world, below the panels
                 context.Log("weather layer on the lot");
