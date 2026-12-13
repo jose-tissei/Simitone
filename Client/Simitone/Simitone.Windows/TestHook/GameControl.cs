@@ -113,16 +113,19 @@ public static class GameControl
                 var near = p.Length > 2 ? Find(vm, p[2]) : vm.Entities.OfType<VMAvatar>().First(a => !a.IsPet);
                 var made = vm.Context.CreateObjectInstance(guid, FSO.LotView.Model.LotTilePos.OUT_OF_WORLD, FSO.LotView.Model.Direction.NORTH);
                 if (made == null) throw new Exception("no object with that GUID");
+                var seen = new System.Collections.Generic.HashSet<VMPlacementError>();
                 for (var r = 1; r < 12; r++)
                     for (var dx = -r; dx <= r; dx++)
                         for (var dy = -r; dy <= r; dy++)
                         {
                             var at = FSO.LotView.Model.LotTilePos.FromBigTile((short)(near.Position.TileX + dx), (short)(near.Position.TileY + dy), near.Position.Level);
                             if (vm.Context.GetRoomAt(at) != vm.Context.GetRoomAt(near.Position)) continue;
-                            if (made.ChangePosition(at, FSO.LotView.Model.Direction.SOUTH, vm.Context, VMPlaceRequestFlags.Default).Status == VMPlacementError.Success)
-                                return "ok " + made.BaseObject.ObjectID + " at " + at.TileX + "," + at.TileY;
+                            var placed = made.ChangePosition(at, FSO.LotView.Model.Direction.SOUTH, vm.Context, VMPlaceRequestFlags.Default).Status;
+                            seen.Add(placed);
+                            if (placed == VMPlacementError.Success)
+                                return "ok " + made.BaseObject.ObjectID + " at " + at.TileX + "," + at.TileY + " placement=" + made.BaseObject.GetValue(FSO.SimAntics.Model.VMStackObjectVariable.PlacementFlags) + " height=" + made.BaseObject.GetValue(FSO.SimAntics.Model.VMStackObjectVariable.AllowedHeightFlags);
                         }
-                return "error nowhere to put it";
+                return "error nowhere to put it (tried: " + string.Join(",", seen) + "; placement=" + made.BaseObject.GetValue(FSO.SimAntics.Model.VMStackObjectVariable.PlacementFlags) + " height=" + made.BaseObject.GetValue(FSO.SimAntics.Model.VMStackObjectVariable.AllowedHeightFlags) + " wall=" + made.BaseObject.GetValue(FSO.SimAntics.Model.VMStackObjectVariable.WallPlacementFlags) + ")";
 
             case "use":
             {

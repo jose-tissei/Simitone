@@ -147,6 +147,8 @@ namespace Simitone.Windows
                 // .iff objects dropped in Documents/Simitone/Objects are loaded like the game's own Downloads
                 Directory.CreateDirectory(Path.Combine(FSOEnvironment.UserDir, "Objects"));
                 FSO.Content.Content.ModObjectsDir = Path.Combine(FSOEnvironment.UserDir, "Objects/").Replace('\\', '/');
+                // the SimReMods Seasons objects only start when the game edition global says the expansion is there (flag 9 = 0x100); its Global.iff in Overrides marks it
+                if (File.Exists(Path.Combine(FSOEnvironment.UserDir, "Overrides/Global.iff"))) FSO.SimAntics.VM.ExtraGameEdition = 0x100;
                 StartMods(testHook && testFault, testHook && testProbe, testHook && testPage, testHook ? (testWeather ?? "clear") : null);
                 FSOEnvironment.Linux = false;
                 FSOEnvironment.DirectX = useDX;

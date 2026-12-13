@@ -1,6 +1,6 @@
 # New objects from a folder
 
-**Status**: Phase 1, steps 2 to 5a done · **Created**: 2026-12-12 · **Scope size**: Large
+**Status**: Phase 1 done (steps 2 to 5b), Phase 2 (SimReMods pack) started · **Created**: 2026-12-12 · **Scope size**: Large
 
 ## Problem
 
@@ -136,3 +136,28 @@ Not done: Sims do not build snowmen themselves (it is bought like any object).
 The magic shows: the mist turns a rosy violet, the rain falls in drops of six colours and a faint violet tint lies over the lot, easing in and out (`Sky/MagicLook.cs`).
 
 Not done: rainbow puddles, the ability crystals, natural magical weather in Magic Town.
+
+## Phase 2: the SimReMods Seasons pack (started)
+
+The Sims: Seasons of SimReMods ships 257 real object files (`ExpansionPack8.far`: furniture, appliances, vendors, cars,
+holiday items), careers, clothes and animations, plus a mod loader DLL. The files live in `.local/seasons/simseasons`
+(never committed). The DLLs cannot be ported; the objects are ordinary TS1 files and load through OBJ-01.
+
+What they need to start (found by reading their `Init` trees):
+- Every Init first calls a local BHAV "..ons_ok" that tests `Global[20] FlagSet 9`. Global 20 is the game edition (which
+  expansions run); the engine set it to 255. `IsFlagSet n` tests `1 << (n-1)`, so flag 9 is 0x100. Without it the Init
+  returns at once, leaving the placement flags 0 and the object unplaceable ("not allowed on floor / terrain").
+- The pack's `Global.iff` changes six BHAVs (497, 498, 502, 504, 505, 506) and adds six (520 to 525) next to the game's global.
+
+| ID | Requirement |
+|---|---|
+| OBJ-08 | WHEN `VM.ExtraGameEdition` has bits set THEN a lot's game edition global (20) SHALL carry them on top of the game's 255, however the lot was started (new, saved state or TS1 activator). The app sets 0x100 when `Documents\Simitone\Overrides\Global.iff` exists. |
+
+Also: chunks of `Documents\Simitone\Overrides\Global.iff` replace or add to the game's global (same type and id) when it loads
+(`WorldGlobalProvider.ApplyOverride`); nothing in the install changes.
+
+Seen in the real game (257 files in `Documents\Simitone\Objects\seasons-test`, the pack's `Global.iff` in Overrides): 149 of
+the 257 can be placed on the floor of a room or the lawn (beds, sofas, tables, kitchen, vendors, cars...). The rest: wall
+objects need a wall, counter-top ones a counter, and about 70 stay unplaceable (outdoor items such as the apple tree,
+birdbath, sled, snow items, the Seasons controller and test pages) because their Init depends on the pack's own DLL.
+Pie menus and behaviour of these objects are not yet checked.
