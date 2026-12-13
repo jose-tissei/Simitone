@@ -16,7 +16,7 @@ public static class GameControl
 {
     static readonly Queue<Action> jobs = new Queue<Action>();
 
-    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "put", "attr", "persona", "setrel", "motives", "focus", "aa", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
+    public static readonly HashSet<string> Verbs = new HashSet<string> { "sims", "menu", "interact", "rel", "dialog", "answer", "speed", "global", "time", "objs", "put", "use", "attr", "persona", "setrel", "motives", "focus", "aa", "gotolot", "families", "playhouse", "lotinfo", "alerts", "dismiss", "camera", "lotname", "state", "autodialog", "locate", "uiopen", "uiitems", "uicall" };
 
     // called on the game thread, once per frame
     public static void Drain()
@@ -123,6 +123,20 @@ public static class GameControl
                                 return "ok " + made.BaseObject.ObjectID + " at " + at.TileX + "," + at.TileY;
                         }
                 return "error nowhere to put it";
+
+            case "use":
+            {
+                // use <sim> <object id> <label>: the Sim does that interaction of an object (a menu entry of a non-Sim object)
+                var actor = Find(vm, p[1]);
+                var thing = vm.GetObjectById(short.Parse(p[2])) ?? throw new Exception("no object " + p[2]);
+                var label = string.Join(" ", p.Skip(3));
+                var entry = thing.TreeTable.Interactions.FirstOrDefault(e => string.Equals(thing.TreeTableStrings.GetString((int)e.TTAIndex, FSO.Files.Formats.IFF.Chunks.STRLangCode.EnglishUS), label, StringComparison.OrdinalIgnoreCase));
+                if (entry == null) throw new Exception("no interaction '" + label + "' on " + thing.ToString());
+                var action = thing.GetAction((int)entry.TTAIndex, actor, vm.Context, false);
+                if (action == null || actor.Thread.CheckAction(action) == null) throw new Exception("'" + label + "' is not available to " + actor.Name);
+                actor.Thread.EnqueueAction(action);
+                return "ok queued " + label + " (" + actor.Name + " -> object " + p[2] + ")";
+            }
 
             case "objs":
                 // objs [filter]: objects on the lot (not Sims) whose name contains the filter, with their first attributes

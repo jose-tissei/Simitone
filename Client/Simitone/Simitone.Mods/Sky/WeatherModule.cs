@@ -36,7 +36,7 @@ namespace Simitone.Mods.Sky
         }
         private Weather? _force;
 
-        /// <summary>Weather a spell has called up (Seasons/WeatherStone), or null.</summary>
+        /// <summary>Weather a spell has called up (Seasons/WeatherStone), or null; it wins over the forced weather of a test run.</summary>
         public Weather? Spell { get; private set; }
         private int _spellTicks;
         /// <summary>Three Sim hours, in ticks (30 a Sim minute).</summary>
@@ -46,13 +46,13 @@ namespace Simitone.Mods.Sky
         public void Cast(Weather weather) { Spell = weather; _spellTicks = SpellTicks; }
 
         /// <summary>What is being drawn now, or null for a clear sky.</summary>
-        public Weather? Showing => Force ?? Spell ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
+        public Weather? Showing => Spell ?? Force ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
 
         /// <summary>The snow on the lawn, 0..1 (also handed to the world's terrain).</summary>
         public SnowCover Snow { get; } = new SnowCover();
 
         /// <summary>The weather and temperature now, with or without drawing it: the forced one in tests, else the forecast's.</summary>
-        public Conditions? Current => (Force ?? Spell) is Weather forced
+        public Conditions? Current => (Spell ?? Force) is Weather forced
             ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10)
             : _seasons?.Today != null ? _seasons.Now : null;
 

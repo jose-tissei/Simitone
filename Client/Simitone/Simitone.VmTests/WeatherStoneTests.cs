@@ -99,5 +99,13 @@ namespace Simitone.VmTests
             Tick(vm, 600, () => Called(vm) != null);
             Assert.Equal(Weather.Rain, Called(vm));
         });
+
+        [SkippableFact, Trait("Req", "OBJ-07")]
+        public void ASpellBeatsTheForcedWeatherOfATestRun() => Run(Weather.Clear, (vm, sim, thing, order) =>
+        {
+            order("Call magic rain");
+            Tick(vm, 600, () => Called(vm) != null);
+            Assert.Equal(Weather.Rain, Current.Showing);
+        });
     }
 }
