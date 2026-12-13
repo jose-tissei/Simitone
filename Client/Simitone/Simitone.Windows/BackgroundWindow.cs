@@ -32,7 +32,8 @@ namespace Simitone.Windows
 
         public static void Apply(Microsoft.Xna.Framework.Game game, IntPtr previousFocus)
         {
-            SoundEffect.MasterVolume = 0f;
+            // test runs are silent, unless a test asks to measure the sound (SIMITONE_TEST_SOUND=1)
+            if (Environment.GetEnvironmentVariable("SIMITONE_TEST_SOUND") != "1") SoundEffect.MasterVolume = 0f;
             var form = Control.FromHandle(game.Window.Handle) as Form;
             if (form == null) return; // not the DirectX window (OpenGL is not used by tests)
 
