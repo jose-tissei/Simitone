@@ -102,3 +102,13 @@ again and again and stop answering (pie menu, Hole in the Ground).
 | ID | Requirement |
 |---|---|
 | SEAS-12 | The weather effects SHALL touch only the members of the player's household, and only on home lots (not Downtown 21-31, Vacation 40-49, Studio Town 81-90, Magic Town 90-99). They SHALL never lower Energy below 25 or Comfort below -60. |
+
+## Phase 3c: the sound of the weather (SEAS-13)
+
+`Sky/WeatherSound.cs`: looping beds for rain, storms and wind that fade in and out, quieter when the Sim in control is indoors, and a chime when a spell is cast. Free CC0 sounds embedded in the mod (`Sounds/CREDITS.md`). Switched off in the Options ("Weather sound") or when the machine has no audio.
+
+| ID | Requirement |
+|---|---|
+| SEAS-13 | A clear sky SHALL be silent; rain, storm, snow and blizzard SHALL each be heard (a storm louder than rain, a blizzard louder than snow), and quieter indoors than outdoors. |
+
+Not done: thunder claps at the lightning flashes, hail, footsteps in snow, night crickets.

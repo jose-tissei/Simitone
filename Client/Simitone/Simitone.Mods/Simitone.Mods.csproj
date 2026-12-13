@@ -7,6 +7,9 @@
     <NoWarn>$(NoWarn);NU1605;NU1701</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Sounds/*.wav" LogicalName="Simitone.Mods.Sounds.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Simitone.Client\Simitone.Client.csproj" />
     <ProjectReference Include="..\Simitone.HtmlUi\Simitone.HtmlUi.csproj" />
     <ProjectReference Include="../Simitone.Conversations/Simitone.Conversations.csproj" />

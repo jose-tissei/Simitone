@@ -17,6 +17,7 @@ namespace Simitone.Mods
         private bool _weekendsOff;
         private bool _showWeather;
         private bool _weatherEffects;
+        private bool _weatherSound;
         private int _seasonDays;
 
         public ModSettings(string folder = null)
@@ -29,6 +30,7 @@ namespace Simitone.Mods
             _weekendsOff = Read("seasons.weekends") != "off";
             _showWeather = Read("seasons.weather") != "off";
             _weatherEffects = Read("seasons.effects") != "off";
+            _weatherSound = Read("seasons.sound") != "off";
             _seasonDays = int.TryParse(Read("seasons.days"), out var days) && Array.IndexOf(new[] { 7, 14, 28 }, days) >= 0 ? days : 7;
         }
 
@@ -78,6 +80,13 @@ namespace Simitone.Mods
         {
             get => _weatherEffects;
             set { _weatherEffects = value; Write("seasons.effects", value ? "on" : "off"); }
+        }
+
+        /// <summary>Rain, wind and storms are heard.</summary>
+        public bool WeatherSound
+        {
+            get => _weatherSound;
+            set { _weatherSound = value; Write("seasons.sound", value ? "on" : "off"); }
         }
 
         /// <summary>Game days in a season: 7, 14 or 28.</summary>
