@@ -30,6 +30,9 @@ namespace Simitone.Mods.Sky
 
         public List<Particle> Particles { get; } = new List<Particle>();
         public float Rain, Hail, Snow, Fog, Dark, Wind;
+        /// <summary>A lightning flash has just begun.</summary>
+        public event Action Struck;
+
         /// <summary>0..1, the white of a lightning flash.</summary>
         public float Flash { get; private set; }
 
@@ -119,6 +122,7 @@ namespace Simitone.Mods.Sky
                 if (_nextFlash <= 0)
                 {
                     _flashLeft = 0.5f;
+                    Struck?.Invoke();
                     _nextFlash = 5 + (float)_random.NextDouble() * 9;
                 }
             }

@@ -18,6 +18,11 @@ namespace Simitone.Mods.Sky
         /// <summary>Indoors the weather is only a murmur through the walls.</summary>
         public const float IndoorsFactor = 0.3f;
 
+        /// <summary>Thunder follows the flash after a moment (random 0..1), in ticks: 0.4 to 2.5 s at 30 a second.</summary>
+        public static int ThunderDelay(double random) => (int)(12 + random * 63);
+
+        public static float ThunderVolume(bool outdoors) => outdoors ? 0.7f : 0.7f * 0.5f;
+
         public static SoundMix For(Weather? weather, bool outdoors)
         {
             var m = weather switch
@@ -45,7 +50,10 @@ namespace Simitone.Mods.Sky
         private readonly ModSettings _settings;
         private readonly WeatherModule _weather;
         private SoundEffectInstance _rain, _storm, _wind;
-        private SoundEffect _chime;
+        private SoundEffect _chime, _thunder;
+        private int _thunderIn = -1;
+        private bool _outdoors = true;
+        private readonly Random _random = new Random();
         private float _vRain, _vStorm, _vWind;
         private Weather? _lastSpell;
         private ModContext _context;
@@ -88,16 +96,24 @@ namespace Simitone.Mods.Sky
             _storm = Loop("storm");
             _wind = Loop("wind");
             _chime = Load("chime");
+            _thunder = Load("thunder");
+            _weather.Struck += OnStruck;
             context.Log("weather sound ready");
             context.Hooks.Tick((vm, _) => OnTick(vm));
             context.Hooks.LotLeft(_ => Silence());
         }
 
-        public void Stop() { Silence(); _rain?.Dispose(); _storm?.Dispose(); _wind?.Dispose(); _rain = _storm = _wind = null; }
+        private void OnStruck()
+        {
+            if (_settings.WeatherSound && _thunder != null) _thunderIn = SoundMix.ThunderDelay(_random.NextDouble());
+        }
+
+        public void Stop() { _weather.Struck -= OnStruck; Silence(); _rain?.Dispose(); _storm?.Dispose(); _wind?.Dispose(); _rain = _storm = _wind = null; }
 
         private void Silence()
         {
             _vRain = _vStorm = _vWind = 0;
+            _thunderIn = -1;
             foreach (var i in new[] { _rain, _storm, _wind })
                 if (i != null && i.State == SoundState.Playing) i.Stop();
         }
@@ -110,7 +126,9 @@ namespace Simitone.Mods.Sky
             _lastSpell = _weather.Spell;
 
             var showing = _settings.WeatherSound ? _weather.Showing : null;
-            var mix = SoundMix.For(showing, IsOutdoors(vm));
+            _outdoors = IsOutdoors(vm);
+            if (_thunderIn >= 0 && --_thunderIn < 0) _thunder?.Play(SoundMix.ThunderVolume(_outdoors), 0, 0);
+            var mix = SoundMix.For(showing, _outdoors);
             Approach(ref _vRain, mix.Rain); Approach(ref _vStorm, mix.Storm); Approach(ref _vWind, mix.Wind);
             var bed = _vRain > 0 ? "rain" : _vStorm > 0 ? "storm" : _vWind > 0 ? "wind" : "silence";
             if (bed != _bed) { _bed = bed; _context?.Log("weather sound: " + bed); }

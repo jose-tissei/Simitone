@@ -1,3 +1,4 @@
+using System;
 using Simitone.Client.UI.Screens;
 using Simitone.Mods.Seasons;
 
@@ -48,6 +49,9 @@ namespace Simitone.Mods.Sky
         /// <summary>What is being drawn now, or null for a clear sky.</summary>
         public Weather? Showing => Spell ?? Force ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
 
+        /// <summary>Lightning has flashed over the lot.</summary>
+        public event Action Struck;
+
         /// <summary>The snow on the lawn, 0..1 (also handed to the world's terrain).</summary>
         public SnowCover Snow { get; } = new SnowCover();
 
@@ -65,6 +69,7 @@ namespace Simitone.Mods.Sky
                 Detach();
                 _screen = screen;
                 _layer = new WeatherLayer(() => Showing);
+                _layer.Sim.Struck += () => Struck?.Invoke();
                 screen.AddBefore(_layer, screen.Frontend); // above the world, below the panels
                 context.Log("weather layer on the lot");
             });

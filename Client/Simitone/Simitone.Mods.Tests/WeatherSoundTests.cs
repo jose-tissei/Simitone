@@ -36,5 +36,13 @@ namespace Simitone.Mods.Tests
             var inside = SoundMix.For(Weather.Rain, false).Rain;
             Assert.True(inside > 0 && inside < outside);
         }
+
+        [Fact]
+        public void ThunderFollowsTheFlashAfterAMomentAndIsSofterIndoors()
+        {
+            Assert.InRange(SoundMix.ThunderDelay(0), 6, 30);
+            Assert.InRange(SoundMix.ThunderDelay(0.999), 60, 90);
+            Assert.True(SoundMix.ThunderVolume(false) < SoundMix.ThunderVolume(true));
+        }
     }
 }

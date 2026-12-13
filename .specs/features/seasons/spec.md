@@ -109,6 +109,8 @@ again and again and stop answering (pie menu, Hole in the Ground).
 
 | ID | Requirement |
 |---|---|
-| SEAS-13 | A clear sky SHALL be silent; rain, storm, snow and blizzard SHALL each be heard (a storm louder than rain, a blizzard louder than snow), and quieter indoors than outdoors. |
+| SEAS-13 | A clear sky SHALL be silent, a lightning flash SHALL be followed by thunder after a moment (softer indoors); rain, storm, snow and blizzard SHALL each be heard (a storm louder than rain, a blizzard louder than snow), and quieter indoors than outdoors. |
 
-Not done: thunder claps at the lightning flashes, hail, footsteps in snow, night crickets.
+A thunder clap follows each lightning flash after 0.4 to 2.5 seconds (softer indoors). The storm bed is the steady rain of the same recording; the clap is cut from its loud part.
+
+Not done: hail, footsteps in snow, night crickets.
