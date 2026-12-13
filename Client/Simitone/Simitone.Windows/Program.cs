@@ -206,6 +206,8 @@ namespace Simitone.Windows
             host.Register(new Simitone.Mods.Seasons.WeatherStation(seasons));
             Simitone.Mods.Seasons.Snowman.Install(Path.Combine(FSOEnvironment.UserDir, "Objects"));
             host.Register(new Simitone.Mods.Seasons.Snowman(weather));
+            Simitone.Mods.Seasons.WeatherStone.Install(Path.Combine(FSOEnvironment.UserDir, "Objects"));
+            host.Register(new Simitone.Mods.Seasons.WeatherStone(weather));
             host.Register(new Simitone.Mods.Pages.OptionsModule(settings, conversations, switchOff, seasons));
             host.Start();
         }

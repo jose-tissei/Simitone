@@ -36,14 +36,23 @@ namespace Simitone.Mods.Sky
         }
         private Weather? _force;
 
+        /// <summary>Weather a spell has called up (Seasons/WeatherStone), or null.</summary>
+        public Weather? Spell { get; private set; }
+        private int _spellTicks;
+        /// <summary>Three Sim hours, in ticks (30 a Sim minute).</summary>
+        public const int SpellTicks = 3 * 60 * 30;
+
+        /// <summary>Calls up this weather over the lot for three Sim hours; the forecast comes back after.</summary>
+        public void Cast(Weather weather) { Spell = weather; _spellTicks = SpellTicks; }
+
         /// <summary>What is being drawn now, or null for a clear sky.</summary>
-        public Weather? Showing => Force ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
+        public Weather? Showing => Force ?? Spell ?? (_settings.ShowWeather && _seasons?.Today != null ? _seasons.Now?.Weather : null);
 
         /// <summary>The snow on the lawn, 0..1 (also handed to the world's terrain).</summary>
         public SnowCover Snow { get; } = new SnowCover();
 
         /// <summary>The weather and temperature now, with or without drawing it: the forced one in tests, else the forecast's.</summary>
-        public Conditions? Current => Force is Weather forced
+        public Conditions? Current => (Force ?? Spell) is Weather forced
             ? new Conditions(forced, forced == Weather.Snow || forced == Weather.Blizzard ? -3 : 10)
             : _seasons?.Today != null ? _seasons.Now : null;
 
@@ -66,6 +75,7 @@ namespace Simitone.Mods.Sky
 
         private void OnTick()
         {
+            if (Spell != null && --_spellTicks <= 0) Spell = null;
             if (_seasons != null && _seasons.Today != null && Force == null)
             {
                 if (_seasons.House != _house)
@@ -84,6 +94,7 @@ namespace Simitone.Mods.Sky
         {
             FSO.LotView.Components.TerrainComponent.SnowCover = 0;
             Detach();
+            Spell = null;
             Running = false;
         }
 

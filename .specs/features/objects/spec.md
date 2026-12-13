@@ -123,4 +123,14 @@ cover (`WeatherModule.Snow`) falls below 2 %, checked every 150 ticks.
 |---|---|
 | OBJ-06 | A snowman SHALL melt when the lot has no snow, SHALL stay while snow lies, "Admire" SHALL raise a Sim's Fun, and "Knock down" SHALL remove it. |
 
-Not done: Sims do not build snowmen themselves (it is bought like any object), and the two spells.
+Not done: Sims do not build snowmen themselves (it is bought like any object).
+
+## Step 5b: the weather stone (done)
+
+`Seasons/WeatherStone.cs`, §400. The two Four Seasons spells in a simpler form: no wand charger or ingredients. "Call magic mist" and "Call magic rain" make `WeatherModule.Cast` set fog or rain over the lot for three Sim hours (`SpellTicks`, 30 ticks a Sim minute); the forecast comes back afterwards.
+
+| ID | Requirement |
+|---|---|
+| OBJ-07 | "Call magic mist" SHALL make the lot foggy and "Call magic rain" rainy for three Sim hours, after which the forecast SHALL return. |
+
+Not done: the magical look (tinted mist, coloured rain, rainbow puddles), the ability crystals, natural magical weather in Magic Town.
